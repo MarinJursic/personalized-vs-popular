@@ -8,4 +8,4 @@ Development tools and dependencies retain their respective licenses. NumPy perfo
 
 The [software citation](CITATION.cff) identifies this study and the original dataset publication.
 
-The walkthrough uses a synthesized English voice from [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), via [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx).
+The blue shirt and orange backpack in the walkthrough are AI-generated illustrations of anonymous products. The release identifies these items by number. The walkthrough uses a synthesized English voice from [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), via [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx).

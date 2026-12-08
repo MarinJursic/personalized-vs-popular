@@ -1,4 +1,4 @@
-// Capture the real explorer, then mux the narration and optional captions.
+// Illustrate one verified explorer example and the measured comparison.
 // See scripts/narrate.py for producing the WAV and its measured cue times.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -33,160 +33,39 @@ try {
   const page = await browser.newPage({
     viewport: { width: 1280, height: 720 },
   });
-  await page.clock.install({ time: new Date("2020-01-01T00:00:00Z") });
-  await page.clock.pauseAt(new Date("2020-01-01T00:02:00Z"));
+  // The illustrative shirt and backpack stand in for the actual two item
+  // IDs. Verify both picks against the offline explorer before recording.
   await page.goto(pathToFileURL(join(docs, "explorer.html")).href);
-  await page.locator("#focus").click();
   await page.locator('[data-item="none"]').click();
   assert.equal(
     await page.locator("#live").textContent(),
     "No history. Popular pick 23. Personalized pick 23.",
   );
-  await page.clock.runFor(1500);
+  await page.locator('[data-item="27"]').click();
+  assert.equal(
+    await page.locator("#live").textContent(),
+    "Browsed item 27. Popular pick 23. Personalized pick 27.",
+  );
+  const data = JSON.parse(
+    await readFile(
+      new URL("../dashboard/data/results.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  const result = data.comparisons.global;
+  assert.equal(result.first_matches + result.second_matches, 11);
+  assert.equal(result.first_clicks + result.second_clicks, 0);
+  assert.ok(result.impressions / data.splits.test.n < 0.01);
 
-  // The recorder adds a visible pointer and crops the results shot to the
-  // dot plot. The ranks, selections and all 73 dots come from the explorer.
-  await page.addStyleTag({
-    content: `
-    #film-pointer { position:fixed; z-index:20; left:0; top:0; width:38px; height:38px;
-      border:1.75px solid #342e26; border-radius:50%; box-shadow:0 0 0 3px #f7f6f1bc;
-      pointer-events:none; transform:translate(-50%,-50%); }
-    #film-pointer.pressed { box-shadow:0 0 0 9px #ad432331; border-color:#ad4323; }
-    #study[open] { inset:0; width:100vw; height:100vh; max-width:none; max-height:none;
-      margin:0; padding:0; border:0; box-shadow:none; display:grid; place-items:center; }
-    #study > :not(.support), .support figcaption { display:none; }
-    .support { margin:0; transform:scale(3.1); }
-    #support-grid i { opacity:0; }
-    #support-grid i.revealed { opacity:1; }
-    #support-grid i.unmarked { background:#d3d4ca; border:none; }`,
-  });
-  await page.evaluate(() => {
-    const pointer = document.createElement("div");
-    pointer.id = "film-pointer";
-    pointer.hidden = true;
-    document.body.append(pointer);
-    addEventListener("pointermove", (e) => {
-      pointer.style.left = e.clientX + "px";
-      pointer.style.top = e.clientY + "px";
-    });
-  });
-  const canvas = await page.locator("#ranks").boundingBox();
-  const button = await page.locator('[data-item="27"]').boundingBox();
-  const center = (b) => [b.x + b.width / 2, b.y + b.height / 2];
-  const chart = (x, y) => [
-    canvas.x + x * canvas.width,
-    canvas.y + y * canvas.height,
-  ];
-  const left = chart(0.045, 0.28);
-  const right = chart(0.955, 0.13);
-  const flatLeft = chart(0.045, 0.1);
-  const dragStart = chart(0.18, 0.55);
-  const dragEnd = chart(0.82, 0.55);
-  const movements = [
-    [0, left],
-    [at.agree + 0.35, left],
-    [at.agree + 1.65, right],
-    [at.choose - 0.25, right],
-    [at.choose + 0.55, center(button)],
-    [at.choose + 1.35, center(button)],
-    [at.change + 0.3, right],
-    [at.change + 1.0, right],
-    [at.change + 1.6, dragStart],
-    [at.change + 1.68, dragStart],
-    [at.change + 2.78, dragEnd],
-    [at.decision, flatLeft],
-  ];
-  function pointerAt(t) {
-    const i = movements.findIndex(([when]) => when >= t);
-    if (i < 0) return movements.at(-1)[1];
-    if (!i) return movements[0][1];
-    const [a, from] = movements[i - 1],
-      [b, to] = movements[i];
-    const u = (t - a) / (b - a);
-    const ease = u * u * (3 - 2 * u);
-    return from.map((v, k) => Math.round(v + ease * (to[k] - v)));
-  }
-  async function checkNoText() {
-    const words = await page.evaluate(() => {
-      const nodes = document.createTreeWalker(
-        document.body,
-        NodeFilter.SHOW_TEXT,
-      );
-      const visible = [];
-      while (nodes.nextNode()) {
-        const node = nodes.currentNode;
-        if (
-          !node.textContent.trim() ||
-          node.parentElement.closest(
-            "script,style,noscript,.sr,.skip:not(:focus)",
-          )
-        )
-          continue;
-        const range = document.createRange();
-        range.selectNodeContents(node);
-        if (
-          range.getClientRects().length &&
-          getComputedStyle(node.parentElement).visibility === "visible"
-        )
-          visible.push(node.textContent.trim());
-      }
-      return visible;
-    });
-    assert.deepEqual(words, []);
-  }
-  const end = cues.at(-1).end + 0.48;
-  const cut = at.test + 2.25;
-  const pickAt = at.choose + 0.94;
+  await page.goto(new URL("film/scene.html", import.meta.url).href);
+  await page.evaluate(() => ready);
+  const end = cues.at(-1).end + 0.5;
   for (let frame = 0; frame < Math.ceil(end * fps); frame++) {
-    const t = frame / fps;
-    const crosses = (time) => frame === Math.ceil(time * fps);
-    if (t < cut || t >= at.decision) await page.mouse.move(...pointerAt(t));
-    if (crosses(0.4))
-      await page.locator("#film-pointer").evaluate((el) => (el.hidden = false));
-    if (crosses(pickAt)) {
-      await page.mouse.click(...center(button));
-      assert.equal(
-        await page.locator("#live").textContent(),
-        "Browsed item 27. Popular pick 23. Personalized pick 27.",
-      );
-      await page
-        .locator("#film-pointer")
-        .evaluate((el) => el.classList.add("pressed"));
-    }
-    if (crosses(pickAt + 0.28))
-      await page
-        .locator("#film-pointer")
-        .evaluate((el) => el.classList.remove("pressed"));
-    if (crosses(at.change + 1.68)) await page.mouse.down();
-    if (crosses(at.change + 2.78)) await page.mouse.up();
-    if (crosses(cut)) {
-      await page.locator("#results-button").evaluate((el) => el.click());
-      assert.equal(await page.locator("#support-grid i").count(), 73);
-      assert.equal(
-        await page
-          .locator("#support-grid .model, #support-grid .fixed")
-          .count(),
-        11,
-      );
-    }
-    if (t >= cut && t < at.decision) {
-      await page.locator("#support-grid").evaluate(
-        (grid, { shown, matched }) => {
-          [...grid.children].forEach((dot, i) => {
-            dot.classList.toggle("revealed", i < shown);
-            dot.classList.toggle("unmarked", i >= matched);
-          });
-        },
-        {
-          shown: 1 + Math.floor((t - cut) * 55),
-          matched: Math.max(0, Math.floor((t - at.matches) * 13)),
-        },
-      );
-    }
-    if (crosses(at.decision))
-      await page.locator("#study").evaluate((el) => el.close());
-    if (frame % fps === 0 || crosses(cut)) await checkNoText();
-    await page.clock.runFor(1000 / fps);
+    await page.evaluate(({ t, at, result }) => draw(t, at, result), {
+      t: frame / fps,
+      at,
+      result,
+    });
     await page.screenshot({
       path: join(frames, String(frame).padStart(4, "0") + ".png"),
     });

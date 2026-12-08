@@ -16,13 +16,13 @@ from kokoro_onnx import Kokoro
 
 
 SHOTS = [
-    ("slot", "A clothing store has room to recommend one item."),
-    ("agree", "With no browsing history, both rules pick the popular item, the circle."),
-    ("choose", "Choose a shopper who browsed the triangle."),
-    ("change", "The model moves that item into first place. Would that get more clicks?"),
-    ("test", "We checked past visits where the store showed items at random. The two rules disagreed seventy-three times."),
-    ("matches", "Only eleven of those displays showed either pick. None got a click."),
-    ("decision", "That's too little evidence to switch. Keep the popular item for now."),
+    ("browse", "Imagine you just looked at this backpack. What should the shop show you next?"),
+    ("popular", "If everyone gets the popular item, you see this blue shirt."),
+    ("personal", "If the shop uses what you browsed, you see the orange backpack instead."),
+    ("question", "Would that earn more clicks? These products are examples. We checked real clicks from a clothing store."),
+    ("support", "The two rules usually agreed. When they differed, shoppers saw one of their picks only eleven times."),
+    ("clicks", "None of those eleven got a click."),
+    ("decision", "That's too little evidence to switch. We'd keep the popular item for now."),
 ]
 
 

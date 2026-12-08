@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.2 · December 8, 2026
+
+The README film now follows a shopper who opens an orange backpack. Two illustrated recommendations show what changes when the store uses browsing history. The last scene explains why the historical clicks give too little evidence to switch.
+
 ## v1.1.1 · December 8, 2026
 
 The README now follows one shopper through a 28-second narrated walkthrough, with optional English captions and a transcript. The study results include a dot for each of the 73 times the two rules chose different items.
