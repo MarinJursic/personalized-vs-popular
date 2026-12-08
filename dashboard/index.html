@@ -147,6 +147,7 @@
                 </div>
                 <p id="ablation-copy"></p>
                 <p id="association-copy"></p>
+                <p id="observed-rates"></p>
               </div>
               <div class="choices">
                 <h3>Items the model chose</h3>
@@ -175,6 +176,29 @@
                   >Inspect a four-hour test block · UTC</label
                 ><select class="large-select" id="time-block"></select>
                 <p id="block-result" aria-live="polite"></p>
+              </div>
+            </details>
+            <details>
+              <summary>Follow-up check using click predictions</summary>
+              <div class="detail-body">
+                <p>
+                  After seeing the primary result, we checked the same policy
+                  choices using doubly robust estimation. For each impression,
+                  this starts with a predicted click probability and adds a
+                  weighted correction for the displayed item’s prediction error.
+                </p>
+                <p id="dr-result"></p>
+                <p id="dr-support"></p>
+                <p>
+                  These checks reuse the same three test days. A new randomized
+                  comparison on the changed choices would supply direct
+                  evidence.
+                  <a
+                    class="method-source"
+                    href="https://arxiv.org/abs/1103.4601"
+                    >Estimator paper ↗</a
+                  >
+                </p>
               </div>
             </details>
             <details>

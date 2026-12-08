@@ -2,13 +2,17 @@
 
 Should a fashion retailer use a shopper’s past clicks to choose the first recommendation, or show everyone the same popular item? **Keep the fixed item for now.** In ZOZOTOWN’s historical men’s campaign, the browsing model changed the first pick only 73 times in 64,214 held-out impressions. The randomized log contains too little evidence on those changes to support a switch.
 
+[Read the case study](CASE_STUDY.md) · [Two-page PDF](docs/case-study.pdf) · [Downloadable interactive dashboard](docs/explorer.html)
+
 ![Measured decision and policy intervals in the dashboard](docs/dashboard.jpg)
 
 ## Open the dashboard
 
+For the offline version, download [explorer.html](docs/explorer.html) using GitHub’s **Download raw file** button and open it in a browser. The file includes the charts, drilldowns and measured JSON. It runs without a server or network connection.
+
 From the repository root, run `make serve` and open [localhost:8000](http://localhost:8000). This serves the committed result with Python 3 and requires no package installation or data download. The server exposes only `dashboard/` on the loopback interface. Use `make serve PORT=8080` to change the port.
 
-Compare absolute or incremental click estimates, switch between IPS and SNIPS, and select a policy to see its support. Inspect how prior clicks change the selected item, drill into a four-hour test block, or download the [measured JSON](dashboard/data/results.json). The export includes coefficients, validation scores, intervals, counts, checksums and attribution.
+Compare absolute or incremental click estimates, switch between IPS and SNIPS, and select a policy to see its support. Inspect how prior clicks change the selected item, drill into a four-hour test block, or download the [measured JSON](dashboard/data/results.json). The export includes fitted coefficients, validation scores, intervals, counts, checksums and attribution. Follow-up estimates and group rates live under the separate `followup` key.
 
 ## Held-out result
 
@@ -25,16 +29,28 @@ The comparison uses the full official Uniform Random men’s storefront campaign
 
 **Where the choices changed.** The trained model picked item 23 whenever all 34 affinity scores were zero. Among the 1,406 impressions with prior clicks on exactly one item, the model changed its pick 46 times. It chose item 27 on 23 of those impressions, and the logger displayed item 27 on none of them. A further 27 choices changed among the 266 impressions with prior clicks on multiple items. These are associations in the fitted ranking. The experiment measures clicks and gives no purchase, revenue, deployment or endorsement evidence.
 
+### Follow-up checks
+
+Added after inspecting the primary test result. The policies, split, primary estimator and selection rule are the ones in the [original evaluation](https://github.com/MarinJursic/driver-effect-explorer/tree/2ca3827dad4bff993d73e6645fea4dc52f872745).
+
+* **History and clicking.** In the test log, impressions with any positive affinity recorded 28 clicks in 1,672 displays (16.75 per 1,000). Impressions with all-zero affinities recorded 325 in 62,542 (5.20 per 1,000). These are raw rates under random item assignment. Shopper histories were observed. The difference between groups cannot establish the value of using history to choose the item.
+* **Model-assisted sensitivity.** For a deterministic policy, doubly robust evaluation adds the predicted click probability for its pick to the importance-weighted residual on the displayed item. Both policies use the same frozen reward predictor within each contrast. With the browsing predictor, the paired difference is +0.027 per 1,000 (95% interval −0.004 to +0.061). With the item-only predictor it is +0.023 (−0.004 to +0.054). The browsing predictor contributes +0.00045 per 1,000 through its predictions on all contexts and +0.02611 through the difference in logged residual corrections. Neither estimator adds an observed click on the 73 disagreements. Their intervals use the primary four-hour block procedure. [Dudík, Langford and Li (2011)](https://arxiv.org/abs/1103.4601)
+* **Exposure by day.** The log matched the browsing pick on 0, 1 and 1 of the changed choices on November 28, 29 and 30. It matched the fixed pick on 2, 7 and 0. Across *all* impressions the fixed item’s display share was below the nominal 1/34 on each day. These observations cannot validate per-impression eligibility or independence. All estimates retain the publisher’s recorded probabilities.
+
+The [case study](CASE_STUDY.md#what-would-change-the-decision) describes a prospective randomized comparison and how to translate the result on changed choices to the overall impression mix.
+
 ## Reproduce and verify
 
 Evaluation requires Python 3.9–3.12 with `venv`, Make, curl and about 170 MB for the source files. NumPy 1.26.4 is the sole Python dependency. The dashboard has no JavaScript dependencies at runtime.
 
 | Command | Result |
 |---|---|
-| `make verify` | Creates the environment, runs the estimator, split and export tests, smoke-tests the pinned official sample, and checks a full recomputation against the committed JSON byte for byte. |
+| `make verify` | Creates the environment, runs the estimator, split and export tests, smoke-tests the pinned official sample, and checks a full recomputation against the committed JSON byte for byte. Also checks the portable dashboard for drift. |
 | `make verify-all` | Also installs the locked browser-test dependency and verifies the rendered dashboard in Chrome at five widths, including 390 and 320 px. Requires Node 20+, npm and installed Google Chrome. Set `CHROME_PATH` to use a specific Chromium executable. |
 | `make ingest` | Downloads the two pinned full files into ignored `.data/full/`, verifies SHA-256, checks schema and probabilities, and reports counts and time coverage. |
 | `make evaluate` | Fits and selects the models, scores the full test split, and writes the aggregate JSON atomically. |
+| `make portable` | Rebuilds the single-file dashboard from its HTML, CSS, JavaScript and aggregate JSON with Python’s standard library. |
+| `make brief` | Renders the two-page PDF from the case-study Markdown using the locked development dependencies and Chrome. |
 | `make smoke` | Checks the official 10,000-row sample in a separate cache. Its 3,284 left-position rows are used only for the loader check. |
 
 To use a particular Python version, pass e.g. `PYTHON=python3.12` to Make on first setup. Verified cached source files can be reused offline. The synthetic known-reward tests enumerate a small unequal-probability log with a known policy value. The empirical evaluation always loads the pinned full release.

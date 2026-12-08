@@ -55,6 +55,98 @@
     "replicates": 10000,
     "seed": 20261208
   },
+  "followup": {
+    "status": "Exploratory, specified after the primary test result",
+    "contrast": "browsing minus global fixed, clicks per 1,000",
+    "doubly_robust": {
+      "browsing_reward_model": {
+        "browsing_rate": 7.65758748,
+        "fixed_rate": 7.63102095,
+        "predicted_difference": 0.00045173,
+        "residual_correction": 0.0261148,
+        "difference": 0.02656653,
+        "paired_ci": [
+          -0.00407301,
+          0.06082371
+        ]
+      },
+      "item_only_reward_model": {
+        "browsing_rate": 7.65356987,
+        "fixed_rate": 7.63010915,
+        "predicted_difference": -0.00022657,
+        "residual_correction": 0.02368729,
+        "difference": 0.02346072,
+        "paired_ci": [
+          -0.00380018,
+          0.05404908
+        ]
+      }
+    },
+    "daily_support": [
+      {
+        "date_utc": "2019-11-28",
+        "n": 22678,
+        "fixed_matches": 598,
+        "changed_choices": 30,
+        "browsing_matches_on_changes": 0,
+        "fixed_matches_on_changes": 2
+      },
+      {
+        "date_utc": "2019-11-29",
+        "n": 20547,
+        "fixed_matches": 557,
+        "changed_choices": 27,
+        "browsing_matches_on_changes": 1,
+        "fixed_matches_on_changes": 7
+      },
+      {
+        "date_utc": "2019-11-30",
+        "n": 20989,
+        "fixed_matches": 512,
+        "changed_choices": 16,
+        "browsing_matches_on_changes": 1,
+        "fixed_matches_on_changes": 0
+      }
+    ],
+    "history_rates_under_logger": {
+      "train": {
+        "prior_clicks": {
+          "n": 2639,
+          "clicks": 90,
+          "clicks_per_1000": 34.10382721
+        },
+        "no_prior_clicks": {
+          "n": 62031,
+          "clicks": 281,
+          "clicks_per_1000": 4.52999307
+        }
+      },
+      "validation": {
+        "prior_clicks": {
+          "n": 523,
+          "clicks": 5,
+          "clicks_per_1000": 9.56022945
+        },
+        "no_prior_clicks": {
+          "n": 21529,
+          "clicks": 83,
+          "clicks_per_1000": 3.85526499
+        }
+      },
+      "test": {
+        "prior_clicks": {
+          "n": 1672,
+          "clicks": 28,
+          "clicks_per_1000": 16.74641148
+        },
+        "no_prior_clicks": {
+          "n": 62542,
+          "clicks": 325,
+          "clicks_per_1000": 5.19650795
+        }
+      }
+    }
+  },
   "observed_context_absolute_bound": 1.13682375,
   "splits": {
     "train": {

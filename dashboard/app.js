@@ -11,10 +11,15 @@
   const range = (pair, places = 2) =>
     pair.map((value) => dec(value, places)).join(" to ");
   const pct = (part, total) => ((100 * part) / total).toFixed(2) + "%";
-  try {
+  async function loadResults() {
+    const embedded = byId("embedded-results");
+    if (embedded) return JSON.parse(embedded.textContent);
     const response = await fetch("data/results.json");
     if (!response.ok) throw new Error("Result export unavailable");
-    const d = await response.json();
+    return response.json();
+  }
+  try {
+    const d = await loadResults();
     if (d.schema_version !== 1) throw new Error("Unexpected result format");
     const policies = d.policies;
     const testN = d.splits.test.n;
@@ -108,6 +113,11 @@
       "association-copy",
       `Within the same active-history context, doubling one plus a candidate’s affinity multiplies its modeled click odds by ${dec(oddsRatio)}. This describes the fitted ranking.`,
     );
+    const historyRates = d.followup.history_rates_under_logger.test;
+    put(
+      "observed-rates",
+      `Under random recommendations, impressions with prior item clicks recorded ${dec(historyRates.prior_clicks.clicks_per_1000)} clicks per 1,000. Those without recorded ${dec(historyRates.no_prior_clicks.clicks_per_1000)}. Shoppers arrived with different histories, so the group rates describe an association. The policy comparison above estimates the effect of changing the item.`,
+    );
     function renderGroup() {
       const group = d.signal.groups.find(
         (g) => g.key === byId("history-group").value,
@@ -147,6 +157,18 @@
     put(
       "sensitivity-copy",
       `Self-normalizing the weights gives ${signed(c.snips, 3)} clicks per 1,000 versus the fixed item (95% interval ${range(c.snips_ci, 3)}). Both policies matched ${policies.global.matched_clicks} clicks overall. Their total weights differ because their match counts differ.`,
+    );
+    const checks = d.followup.doubly_robust;
+    const drLabel = (fit) =>
+      `${signed(fit.difference, 3)} (95% interval ${range(fit.paired_ci, 3)})`;
+    put(
+      "dr-result",
+      `Using the frozen browsing model to predict clicks gives ${drLabel(checks.browsing_reward_model)} extra clicks per 1,000. Using the item-only model gives ${drLabel(checks.item_only_reward_model)}. Both intervals include zero.`,
+    );
+    const informative = c.first_matches + c.second_matches;
+    put(
+      "dr-support",
+      `Only ${informative} of the ${c.impressions} disagreements displayed either candidate. The remaining ${c.impressions - informative} displayed a third item. Predictions let the estimator use these contexts, but their missing click outcomes remain unknown.`,
     );
     const bound = d.observed_context_absolute_bound;
     put(

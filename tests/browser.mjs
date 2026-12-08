@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { dirname, extname, join, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright-core";
 
 (async function verifyBrowser() {
@@ -135,11 +135,25 @@ import { chromium } from "playwright-core";
         );
       }
       for (const summary of [
+        "Follow-up check using click predictions",
         "Chronology and click models",
         "Weighting, intervals and overlap",
         "Dataset, position and item availability",
       ]) {
         await page.getByText(summary, { exact: true }).click();
+      }
+      const drCopy = await page.locator("#dr-result").innerText();
+      for (const fit of Object.values(data.followup.doubly_robust)) {
+        assert.ok(drCopy.includes(dec(fit.difference, 3)));
+        assert.ok(
+          drCopy.includes(fit.paired_ci.map((x) => dec(x, 3)).join(" to ")),
+        );
+      }
+      const historyCopy = await page.locator("#observed-rates").innerText();
+      for (const group of Object.values(
+        data.followup.history_rates_under_logger.test,
+      )) {
+        assert.ok(historyCopy.includes(dec(group.clicks_per_1000, 2)));
       }
       assert.ok(
         (await page.locator("#source-copy").innerText()).includes(
@@ -186,6 +200,46 @@ import { chromium } from "playwright-core";
       );
       await page.close();
     }
+    const offline = await browser.newContext({
+      offline: true,
+      viewport: { width: 390, height: 844 },
+    });
+    const standalone = await offline.newPage();
+    const requested = [];
+    standalone.on("request", (r) => requested.push(r.url()));
+    const file = pathToFileURL(resolve(root, "../docs/explorer.html")).href;
+    await standalone.goto(file);
+    await standalone.locator("#report").waitFor();
+    assert.equal(
+      await standalone.locator("#test-n").innerText(),
+      number(data.splits.test.n),
+    );
+    await standalone.locator("#estimator").selectOption("snips");
+    await standalone.locator('[data-mode="difference"]').click();
+    assert.equal(
+      await standalone.locator('[data-policy="browsing"] b').innerText(),
+      dec(data.comparisons.global.snips, 3),
+    );
+    await standalone.locator("#history-group").selectOption("many");
+    assert.equal(
+      await standalone.locator("#change-n").innerText(),
+      number(
+        data.signal.groups.find((group) => group.key === "many")
+          .changed_from_zero,
+      ),
+    );
+    const exportReady = standalone.waitForEvent("download");
+    await standalone.getByRole("link", { name: "Export JSON" }).click();
+    const exported = await exportReady;
+    assert.deepEqual(
+      JSON.parse(await readFile(await exported.path(), "utf8")),
+      data,
+    );
+    assert.ok(requested.every((u) => u === file || u.startsWith("data:")));
+    console.log(
+      "Passed offline file: chart, signal drilldown, JSON export and network isolation",
+    );
+    await offline.close();
   } finally {
     if (browser) await browser.close();
     await new Promise((resolve) => server.close(resolve));

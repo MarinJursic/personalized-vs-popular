@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "When referencing this analysis, cite the software and the original Open Bandit Dataset paper."
+title: "Driver and Effect Explorer"
+type: software
+authors:
+  - family-names: Jursic
+    given-names: Marin
+repository-code: "https://github.com/MarinJursic/driver-effect-explorer"
+abstract: "Offline evaluation of a browsing-based recommendation policy and a fixed item on the randomized left slot in ZOZOTOWN's men's campaign."
+references:
+  - type: conference-paper
+    title: "Open Bandit Dataset and Pipeline: Towards Realistic and Reproducible Off-Policy Evaluation"
+    authors:
+      - {family-names: Saito, given-names: Yuta}
+      - {family-names: Aihara, given-names: Shunsuke}
+      - {family-names: Matsutani, given-names: Megumi}
+      - {family-names: Narita, given-names: Yusuke}
+    year: 2021
+    url: "https://arxiv.org/abs/2008.07146"

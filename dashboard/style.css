@@ -524,7 +524,8 @@ h1 {
 .flip > span:last-child,
 .choices > p,
 #ablation-copy,
-#association-copy {
+#association-copy,
+#observed-rates {
   font-size: 14px;
   line-height: 1.5;
   color: #53584b;
@@ -852,7 +853,8 @@ noscript {
 }
 #signals .section-head > p,
 #ablation-copy,
-#association-copy {
+#association-copy,
+#observed-rates {
   color: #454b3b;
 }
 @media (max-width: 700px) {
@@ -919,4 +921,9 @@ noscript {
     grid-column: 2;
     justify-self: end;
   }
+}
+
+.method-source {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

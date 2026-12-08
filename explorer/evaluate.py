@@ -10,6 +10,7 @@ import numpy as np
 from .data import DAY, K, ROOT, read, split
 from .estimators import block_bootstrap, interval, values, weights
 from .models import fixed_item, select_model
+from .followup import diagnostics, history_rates
 
 KEYS = ["uniform", "global", "browsing", "ablated"]
 NAMES = ["Uniform random", "Global fixed item", "Browsing model", "Model without browsing"]
@@ -107,6 +108,13 @@ def evaluate():
         decision = "The fixed item performed better"
     else:
         decision = "Keep the fixed item for now"
+    interval_settings = {"kind": "paired nonoverlapping time-block percentile bootstrap",
+                         "confidence": 0.95, "hours": 4, "replicates": 10000, "seed": 20261208}
+    followup = diagnostics(test, browsing, fixed, trained, simple,
+                           (test.second - 4*DAY) // 14400, interval_settings)
+    followup["history_rates_under_logger"] = {
+        name: history_rates(batch) for name, batch in [("train", train), ("validation", val), ("test", test)]
+    }
     return {"schema_version": 1, "product": "Driver and Effect Explorer",
             "metric_unit": "estimated clicks per 1,000 left-position impressions",
             "source": {**source, "credit": "ZOZO Research, Open Bandit Dataset v1.0",
@@ -119,8 +127,7 @@ def evaluate():
             "split_dates_utc_inclusive": {"train": ["2019-11-24", "2019-11-26"],
                                           "validation": ["2019-11-27", "2019-11-27"],
                                           "test": ["2019-11-28", "2019-11-30"]},
-            "interval_method": {"kind": "paired nonoverlapping time-block percentile bootstrap",
-                                "confidence": 0.95, "hours": 4, "replicates": 10000, "seed": 20261208},
+            "interval_method": interval_settings, "followup": followup,
             "observed_context_absolute_bound": 1000*primary["impressions"]/len(test), "splits": segments,
             "test_clicks": int(test.click.sum()), "global_item": global_id,
             "ablated_item": int(ablated[0]), "decision": decision,

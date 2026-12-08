@@ -20,6 +20,11 @@ def values(w, click):
             "weight_mass": float(mass), "ess": float(mass**2 / (w @ w))}
 
 
+def block_multiplicities(n_blocks, repeats, seed):
+    rng = np.random.default_rng(seed)
+    return rng.multinomial(n_blocks, np.full(n_blocks, 1/n_blocks), size=repeats)
+
+
 def block_bootstrap(weight_matrix, clicks, block, n_blocks, repeats=10000, seed=20261208):
     """Draw blocks once per replicate. Preserve hour gaps and paired observations."""
     block = np.asarray(block)
@@ -29,7 +34,7 @@ def block_bootstrap(weight_matrix, clicks, block, n_blocks, repeats=10000, seed=
     mass = np.column_stack([np.bincount(block, weights=w, minlength=n_blocks) for w in weight_matrix.T])
     rewards = np.column_stack([np.bincount(block, weights=w*clicks, minlength=n_blocks)
                                for w in weight_matrix.T])
-    draws = np.random.default_rng(seed).multinomial(n_blocks, np.full(n_blocks, 1/n_blocks), size=repeats)
+    draws = block_multiplicities(n_blocks, repeats, seed)
     population, support = draws @ count, draws @ mass
     if (population == 0).any() or (support == 0).any():
         raise ValueError("Undefined policy estimate in a block replicate")
