@@ -2,9 +2,15 @@
 
 Should a fashion retailer use a shopper’s past clicks to choose the first recommendation, or show everyone the same popular item? **Keep the fixed item for now.** In ZOZOTOWN’s historical men’s campaign, the browsing model changed the first pick only 73 times in 64,214 held-out impressions. The randomized log contains too little evidence on those changes to support a switch.
 
-[Read the case study](CASE_STUDY.md) · [Two-page PDF](docs/case-study.pdf) · [Downloadable interactive dashboard](docs/explorer.html)
+[Read the case study](CASE_STUDY.md) · [Case-study PDF](docs/case-study.pdf) · [Downloadable interactive dashboard](docs/explorer.html) · [Research report](RESEARCH.md) · [One-page research brief](docs/research-brief.pdf) · [Trial design](TRIAL_DESIGN.md)
 
 ![Measured decision and policy intervals in the dashboard](docs/dashboard.jpg)
+
+## What changes across storefronts?
+
+Two [pre-specified replications](REPLICATION_PROTOCOL.md) bring the comparison to **394,370 held-out first-slot impressions**. On the women's storefront, 3,596 choices changed and each candidate received one click on disagreements. On the general storefront, the model differed from the fixed rule on 199,603 of 204,846 impressions. Every one of those differences occurred with zero recorded affinity. The contextual model had learned a different default item. Its estimated gain was +4.69 clicks per 1,000 (95% paired interval −2.47 to +11.71).
+
+The [research report](RESEARCH.md) explains the missing-outcome bounds, an exact rare-click calibration and a check against a policy ZOZO actually deployed. On separate men's traffic the off-policy uniform estimate was 5.27 clicks per 1,000, compared with 5.50 observed on uniform traffic. The [serving benchmark](INFERENCE.md) verifies identical choices for a shortcut that skips scoring the zero-history rows. [Replication and calibration export](dashboard/data/replications.json)
 
 ## Open the dashboard
 
@@ -41,16 +47,18 @@ The [case study](CASE_STUDY.md#what-would-change-the-decision) describes a prosp
 
 ## Reproduce and verify
 
-Evaluation requires Python 3.9–3.12 with `venv`, Make, curl and about 170 MB for the source files. NumPy 1.26.4 is the sole Python dependency. The dashboard has no JavaScript dependencies at runtime.
+Evaluation requires Python 3.9–3.12 with `venv`, Make, curl and about 2.6 GB for all campaign and reference inputs (about 155 MB for the primary study alone). NumPy 1.26.4 is the sole Python dependency. The dashboard has no JavaScript dependencies at runtime.
 
 | Command | Result |
 |---|---|
-| `make verify` | Creates the environment, runs the estimator, split and export tests, smoke-tests the pinned official sample, and checks a full recomputation against the committed JSON byte for byte. Also checks the portable dashboard for drift. |
-| `make verify-all` | Also installs the locked browser-test dependency and verifies the rendered dashboard in Chrome at five widths, including 390 and 320 px. Requires Node 20+, npm and installed Google Chrome. Set `CHROME_PATH` to use a specific Chromium executable. |
+| `make verify` | Runs the estimator, split, bound, replay and export tests, smoke-tests the pinned sample, refits all three campaigns and checks both result exports and the offline dashboard for drift. |
+| `make verify-all` | Also installs the locked browser-test dependency and verifies the rendered dashboard in Chrome at five widths, including 390 and 320 px, and independently recounts every test pick and disagreement using the standard library. Requires Node 20+, npm and installed Google Chrome. Set `CHROME_PATH` to use a specific Chromium executable. |
+| `make replicate` | Refit all three storefronts and reproduce the sparse-feedback calibration and deployed-uniform check. |
+| `make benchmark` | Time dense and zero-history rank selection on your machine, with an exact prediction check on every pass. |
 | `make ingest` | Downloads the two pinned full files into ignored `.data/full/`, verifies SHA-256, checks schema and probabilities, and reports counts and time coverage. |
 | `make evaluate` | Fits and selects the models, scores the full test split, and writes the aggregate JSON atomically. |
 | `make portable` | Rebuilds the single-file dashboard from its HTML, CSS, JavaScript and aggregate JSON with Python’s standard library. |
-| `make brief` | Renders the two-page PDF from the case-study Markdown using the locked development dependencies and Chrome. |
+| `make brief` | Renders the case-study and research PDFs with Chrome and the locked development dependencies. The research brief uses the committed scientific figure. |
 | `make smoke` | Checks the official 10,000-row sample in a separate cache. Its 3,284 left-position rows are used only for the loader check. |
 
 To use a particular Python version, pass e.g. `PYTHON=python3.12` to Make on first setup. Verified cached source files can be reused offline. The synthetic known-reward tests enumerate a small unequal-probability log with a known policy value. The empirical evaluation always loads the pinned full release.
@@ -73,6 +81,8 @@ The primary interval resamples 18 contiguous four-hour UTC blocks 10,000 times w
 
 ## Provenance and attribution
 
+Marin Jursic developed this independent study with OpenAI Codex assistance in implementation, analysis, testing and writing. ZOZO conducted the original storefront experiment.
+
 Data from **ZOZO Research, Open Bandit Dataset v1.0**, distributed under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Yuta Saito, Shunsuke Aihara, Megumi Matsutani and Yusuke Narita describe the ZOZOTOWN experiment in [Open Bandit Dataset and Pipeline](https://arxiv.org/abs/2008.07146). This project filtered one position, fitted policies and derived aggregate estimates from the release. [ZOZO data release](https://research.zozo.com/data.html) · [Full pinned dataset directory](https://huggingface.co/datasets/zozonext/open-bandit/tree/90a1283aecd19026caf15a0840af1176a41f6a76/random/men)
 
 Full revision `90a1283aecd19026caf15a0840af1176a41f6a76` contains 452,949 rows in the men's random log. The 150,936 left, 151,008 center and 151,005 right rows span **2019-11-24 00:00:03.800821 through 2019-11-30 23:59:58.340081 UTC** across all positions.
@@ -85,3 +95,6 @@ Full revision `90a1283aecd19026caf15a0840af1176a41f6a76` contains 452,949 rows i
 The file’s `click` field is binary. Its `propensity_score` is the logging policy’s marginal probability of displaying that item in that position. The paper calls this field `action_prob`. The four hashed `user_feature_*` columns and the CSV row index are excluded. ZOZO describes `user-item_affinity_*` as shopper–item scores derived from previous clicks. The model aligns suffixes 0–33 to the identically indexed catalog items. Item attributes are excluded. The catalog file supplies the item IDs. These data describe the men's merchandising campaign, with shopper gender unspecified. [Release field definitions](https://research.zozo.com/data.html) · [Paper, Table 1 and Appendix D](https://arxiv.org/html/2008.07146v5)
 
 The common 34-item pool is supported by the catalog, positive observations for every item in each split, and the constant recorded propensities. Per-impression inventory is unavailable, so continuous eligibility remains an assumption. Single-position evaluation also assumes neighboring recommendations do not change the click response to the left item. The smaller [official sample](https://github.com/st-tech/zr-obp/tree/8cbd5fa4558b7ad2ba4781546d6604e4cc3e07c4/obd/random/men) has separate pinned hashes in [the loader](explorer/data.py).
+
+
+The extension uses the same pinned revision for `random/women`, `random/all` and `bts/men`. Each catalog and log is SHA-256 verified before use. The [replication export](dashboard/data/replications.json) records the full-row and position counts, time windows, catalog sizes, splits and hashes for the storefronts, with separate counts and hashes for the deployed reference check. The [original study](PROTOCOL.md), [replication design](REPLICATION_PROTOCOL.md), [reference design](ONLINE_REFERENCE.md) and [CPU benchmark](INFERENCE.md) identify when each question was specified.

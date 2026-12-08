@@ -1,5 +1,6 @@
 """Reproduce the published aggregate JSON from the verified full release."""
 import argparse
+import hashlib
 import json
 import os
 import tempfile
@@ -7,7 +8,7 @@ from collections import Counter
 
 import numpy as np
 
-from .data import DAY, K, ROOT, read, split
+from .data import DAY, ROOT, read, split
 from .estimators import block_bootstrap, interval, values, weights
 from .models import fixed_item, select_model
 from .followup import diagnostics, history_rates
@@ -30,7 +31,7 @@ def disagreement(test, first, second):
 
 def signal_groups(test, model, global_id):
     rec = model.choose(test.affinity)
-    zero = int(model.choose(np.zeros((1, K)))[0])
+    zero = int(model.choose(np.zeros((1, test.affinity.shape[1])))[0])
     positive = (test.affinity > 0).sum(axis=1)
     groups = []
     for key, label, mask in [("none", "No prior item clicks", positive == 0),
@@ -50,12 +51,13 @@ def signal_groups(test, model, global_id):
     return {"zero_history_item": zero, "changed_from_zero": int(np.sum(rec != zero)), "groups": groups}
 
 
-def evaluate():
-    data, source = read("full")
+def evaluate(source_key="full", include_replay=False):
+    data, source = read(source_key)
+    size = source["catalog_size"]
     train, val, test = split(data)
     segments = {}
     for key, batch in zip(("train", "validation", "test"), (train, val, test)):
-        n = np.bincount(batch.action, minlength=K)
+        n = np.bincount(batch.action, minlength=size)
         if (n == 0).any():
             raise ValueError(f"{key} lacks support for an eligible item")
         segments[key] = {"n": len(batch), "min_item_impressions": int(n.min()),
@@ -65,7 +67,7 @@ def evaluate():
     simple, tuning_simple = select_model(train, val, False)
     fixed = np.full(len(test), global_id)
     browsing, ablated = trained.choose(test.affinity), simple.choose(test.affinity)
-    targets = [np.full(len(test), 1/K), test.action == fixed, test.action == browsing, test.action == ablated]
+    targets = [np.full(len(test), 1/size), test.action == fixed, test.action == browsing, test.action == ablated]
     w = np.column_stack([weights(pi, test.propensity) for pi in targets])
     estimates = [values(col, test.click) for col in w.T]
     if not np.isclose(estimates[0]["ips"], 1000*test.click.mean()) or not np.allclose(w[:, 0], 1):
@@ -115,7 +117,7 @@ def evaluate():
     followup["history_rates_under_logger"] = {
         name: history_rates(batch) for name, batch in [("train", train), ("validation", val), ("test", test)]
     }
-    return {"schema_version": 1, "product": "Driver and Effect Explorer",
+    report = {"schema_version": 1, "product": "Driver and Effect Explorer",
             "metric_unit": "estimated clicks per 1,000 left-position impressions",
             "source": {**source, "credit": "ZOZO Research, Open Bandit Dataset v1.0",
                        "license": "https://creativecommons.org/licenses/by/4.0/",
@@ -135,6 +137,20 @@ def evaluate():
             "policies": policies, "comparisons": contrasts, "block_sensitivity": sensitivity,
             "blocks": block_rows, "signal": signal_groups(test, trained, global_id),
             "models": {"browsing": tuning, "ablated": tuning_simple}}
+
+    if include_replay:
+        no_history = ~np.any(test.affinity > 0, axis=1)
+        rounded = type(trained)(np.array(canonical(tuning["coefficients"])), True)
+        replay = rounded.choose(test.affinity)
+        if not np.array_equal(replay, browsing):
+            raise ValueError("Released precision changes at least one ranking")
+        report["replay"] = {
+            "choice_digest_le_i64": hashlib.sha256(browsing.astype("<i8").tobytes()).hexdigest(),
+            "zero_history_rows": int(no_history.sum()),
+            "disagreements_on_zero_history": int(np.sum(no_history & (browsing != fixed))),
+            "disagreements_with_history": int(np.sum(~no_history & (browsing != fixed))),
+        }
+    return report
 
 
 def canonical(value):

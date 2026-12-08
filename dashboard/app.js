@@ -11,15 +11,15 @@
   const range = (pair, places = 2) =>
     pair.map((value) => dec(value, places)).join(" to ");
   const pct = (part, total) => ((100 * part) / total).toFixed(2) + "%";
-  async function loadResults() {
-    const embedded = byId("embedded-results");
+  async function loadResults(name) {
+    const embedded = byId("embedded-" + name);
     if (embedded) return JSON.parse(embedded.textContent);
-    const response = await fetch("data/results.json");
+    const response = await fetch("data/" + name + ".json");
     if (!response.ok) throw new Error("Result export unavailable");
     return response.json();
   }
   try {
-    const d = await loadResults();
+    const [d, rep] = await Promise.all([loadResults("results"), loadResults("replications")]);
     if (d.schema_version !== 1) throw new Error("Unexpected result format");
     const policies = d.policies;
     const testN = d.splits.test.n;
@@ -216,6 +216,45 @@
       "source-copy",
       `ZOZO Research’s full Uniform Random men’s campaign has ${n(d.source.rows)} position impressions, including ${n(d.source.position_counts[0])} at the left. The published click indicator is binary, and propensity_score is the item’s display probability at that position. Each row recorded 1/${d.source.catalog_size}.`,
     );
+    function renderCampaign() {
+      const row = rep.campaigns[byId("campaign").value];
+      const contrast = row.comparisons.global;
+      put("rep-reach", pct(contrast.impressions, row.splits.test.n));
+      for (const [prefix, count] of [["rep-policy", contrast.impressions], ["rep-history", row.changed_from_zero]]) {
+        byId(prefix+"-bar").value = count / row.splits.test.n;
+        put(prefix+"-label", pct(count, row.splits.test.n));
+      }
+      put("rep-count", `${n(contrast.impressions)} of ${n(row.splits.test.n)} test impressions`);
+      put("rep-value", `${signed(contrast.ips)} estimated extra clicks per 1,000`);
+      put("rep-interval", `Paired 95% block interval ${range(contrast.ips_ci)}. Self-normalized estimate ${signed(contrast.snips)}.`);
+      put("rep-default", `With all histories set to zero, the model chose item ${row.zero_history_item}. The fixed rule chose item ${row.global_item}. Restoring recorded histories changed ${n(row.changed_from_zero)} model picks.`);
+      put("rep-outcomes", `On disagreements, the log recorded ${n(contrast.first_clicks)} clicks on the model’s pick and ${n(contrast.second_clicks)} on the fixed pick. ${n(row.replay.disagreements_on_zero_history)} disagreements occurred on impressions with all-zero history scores.`);
+    }
+    byId("campaign").addEventListener("change", renderCampaign);
+    renderCampaign();
+
+    const reach = c.impressions / testN;
+    function plan() {
+      const input = byId("gain-target");
+      const target = input.valueAsNumber;
+      const required = target / (1000 * reach);
+      let message = "Enter a nonnegative number of extra clicks per 1,000.";
+      if (Number.isFinite(target) && target >= 0) {
+        message = required > 1
+          ? `This exceeds the binary-click ceiling of ${dec(1000*reach)} per 1,000 at the observed reach.`
+          : `This would require an absolute increase of ${dec(100*required)} percentage points in click probability on changed picks.`;
+      }
+      put("plan-output", message);
+    }
+    byId("gain-target").addEventListener("input", plan);
+    plan();
+    put("plan-volume", `One million comparable impressions would yield about ${n(Math.round(1e6*reach))} changed picks, or ${n(Math.round(5e5*reach))} displays per arm under equal allocation. These are planning assumptions.`);
+    put("compatible", `For the recorded men’s impressions, filling in every unseen binary outcome gives a possible realized effect from ${range(rep.campaigns.men.compatible_gain_per_1000,3)} clicks per 1,000. This range describes missing outcomes on the fixed contexts. The empirical bootstrap interval only resamples observed outcomes.`);
+    const scenario = rep.calibration.scenarios.find(s => s.model_only_successes === 3);
+    put("calibration", `In a controlled example, suppose three of 73 changed picks could produce a click only for the model, and one only for the fixed item. Independent uniform assignment among 34 items misses all four clicks in ${dec(100*scenario.probability_zero_observed,1)}% of possible runs. In those runs the resampling interval collapses to zero despite two genuinely additional clicks. This example uses constructed rewards.`);
+    const ref = rep.online_reference, ips = ref.estimates.ips;
+    put("reference-result", `The separate Thompson-sampling log estimated ${dec(ips.rate)} clicks per 1,000 for the uniform policy. ZOZO observed ${dec(ref.on_policy.observed_rate)} when it actually showed uniform recommendations. Estimated gap ${signed(ips.gap)} (paired time-block interval ${range(ips.gap_ci)}).`);
+    put("reference-support", `The source had ${n(ref.source.n)} comparable displays, with an effective sample size of ${n(Math.round(ref.source.ess))} after weighting. This checks the uniform target on the same merchant and dates. The personalized policy was evaluated offline.`);
     byId("report").hidden = false;
     byId("load-status").hidden = true;
   } catch (error) {

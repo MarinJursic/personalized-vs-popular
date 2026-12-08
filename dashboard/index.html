@@ -157,6 +157,30 @@
             </div>
           </div>
         </section>
+        <section class="light campaign-panel" id="replications">
+          <div class="wrap section-pad">
+            <div class="section-head">
+              <div><p class="eyebrow">Storefront replications</p><h2>What changed across storefronts?</h2></div>
+              <p>Each storefront had its own catalog, trained model and fixed item. All three used the same first slot, dates and evaluation rules.</p>
+            </div>
+            <div class="signal-grid">
+              <div><label class="field-label" for="campaign">Storefront campaign</label>
+                <select id="campaign" class="large-select"><option value="all">General storefront</option><option value="women">Women’s storefront</option><option value="men">Men’s storefront</option></select>
+                <div class="flip"><span class="field-label">Different from the fixed pick</span><strong id="rep-reach"></strong><span id="rep-count"></span></div>
+                <div class="reach-chart" aria-label="Share of this campaign’s test impressions">
+                  <label for="rep-policy-bar">Model differs from fixed <span id="rep-policy-label"></span></label>
+                  <meter id="rep-policy-bar" min="0" max="1"></meter>
+                  <label for="rep-history-bar">Restoring history changes the pick <span id="rep-history-label"></span></label>
+                  <meter id="rep-history-bar" min="0" max="1"></meter>
+                </div>
+              </div>
+              <div class="choices" aria-live="polite">
+                <h3 id="rep-value"></h3><p id="rep-interval"></p><p id="rep-default"></p><p id="rep-outcomes"></p>
+                <a href="data/replications.json" download="storefront-replications.json">Download replication results ↓</a>
+              </div>
+            </div>
+          </div>
+        </section>
         <section class="method" id="method">
           <div class="wrap section-pad">
             <div class="section-head">
@@ -177,6 +201,23 @@
                 ><select class="large-select" id="time-block"></select>
                 <p id="block-result" aria-live="polite"></p>
               </div>
+            </details>
+            <details>
+              <summary>What gain would justify a trial?</summary>
+              <div class="detail-body">
+                <p>For the men’s storefront, enter a minimum worthwhile gain across all first-slot impressions. The calculation holds the historical share of changed picks constant.</p>
+                <label for="gain-target">Target extra clicks per 1,000 impressions</label>
+                <input type="number" id="gain-target" min="0" step="any" value="0.10" inputmode="decimal" />
+                <p id="plan-output" role="status"></p><p id="plan-volume"></p>
+              </div>
+            </details>
+            <details>
+              <summary>How sparse feedback can hide a difference</summary>
+              <div class="detail-body"><p id="compatible"></p><p id="calibration"></p></div>
+            </details>
+            <details>
+              <summary>Check against a policy ZOZO actually ran</summary>
+              <div class="detail-body"><p id="reference-result"></p><p id="reference-support"></p></div>
             </details>
             <details>
               <summary>Follow-up check using click predictions</summary>

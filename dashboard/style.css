@@ -927,3 +927,17 @@ noscript {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+.campaign-panel { border-top: 1px solid #c5c8bb; }
+.campaign-panel .choices a { font-size: 15px; text-underline-offset: .2em; }
+#gain-target { display: block; width: 9em; max-width: 100%; padding: 10px 12px;
+  color: inherit; background: transparent; border: 1px solid #87907e; border-radius: 4px; font: inherit; }
+#gain-target:focus-visible { outline: 2px solid #dcff9e; outline-offset: 3px; }
+#plan-output { color: #daefb1; font-weight: 600; }
+
+.reach-chart label {display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.reach-chart label span {font-variant-numeric:tabular-nums}
+.reach-chart meter {display:block;width:100%;height:13px;margin:3px 0 11px;background:transparent}
+.reach-chart meter::-webkit-meter-bar {height:6px;border:0;border-radius:1px;background:#d3d8cd}
+.reach-chart meter::-webkit-meter-optimum-value {background:#47634e}
+.reach-chart meter::-moz-meter-bar {background:#47634e}

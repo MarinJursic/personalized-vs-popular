@@ -44,3 +44,21 @@ At the historical disagreement rate of 0.114%, even an extreme change from zero 
 For a new trial, score both frozen policies before display and record both picks and the eligible inventory. Where the picks differ, randomize between them equally and hold the neighboring slots constant. Count all eligible impressions to measure how often this trigger fires. With stable eligibility and no spillovers, multiply the click-rate difference on triggered impressions by their share to estimate the full-traffic effect. Check assignment balance and inventory. Account for repeat shoppers in assignment and inference. Set the minimum worthwhile gain, sample size and stopping rule before collecting outcomes. This trial is a proposal. [Triggered experiment analysis](https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-post-experiment-stage/)
 
 The measured outcome is a click on the historical left slot. The calculation assumes the 34 catalog items were available and that neighboring recommendations do not change the left-slot response. Inventory per impression and purchases are unavailable. Data from ZOZO Research’s Open Bandit Dataset v1.0, filtered to the men’s Uniform Random campaign and aggregated for this analysis. [Data release](https://research.zozo.com/data.html) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+## Did the result travel?
+
+I repeated the comparison on the other two ZOZOTOWN storefronts after freezing the protocol. Each model and its fixed comparator learned from that storefront's own catalog, using the same dates and leftmost position.
+
+| Storefront | Test impressions | Different picks | Estimated gain per 1,000 (95% interval) |
+|---|---:|---:|---:|
+| Men | 64,214 | 73 | 0.00 (0.00 to 0.00) |
+| Women | 125,310 | 3,596 | 0.00 (−1.18 to +1.02) |
+| General | 204,846 | 199,603 | +4.69 (−2.47 to +11.71) |
+
+**The biggest apparent change was a different default.** On the general storefront the fixed rule chose item 41. When the browsing scores were all zero, the trained model chose item 35. Those 199,603 impressions accounted for every disagreement. Restoring positive browsing scores on the other 5,243 impressions brought the model back to item 41. A cheaper next candidate would be a fixed default learned and evaluated on fresh data.
+
+For a separate check, I estimated the click rate of a policy ZOZO actually ran. On men's traffic from its Thompson-sampling policy, the estimated uniform rate was 5.27 clicks per 1,000. The separate uniform arm actually recorded 5.50. The time-matched gap was −0.23 (95% interval −1.35 to +0.91). This check has a deployed reference for uniform recommendations. The browsing model has only offline evidence.
+
+**What would make a trial worthwhile?** At the men's historical reach, a target of 0.10 additional clicks per 1,000 overall requires an absolute increase of 8.80 percentage points among changed picks. A million comparable impressions would yield about 568 changed displays per arm under equal allocation. Both figures are planning scenarios. I would measure current reach, ask the retailer to set a worthwhile gain, and size a trial against that threshold.
+
+The full report includes sharp finite-log bounds, a controlled check of interval coverage and a reproducible CPU benchmark. These are three storefronts from the same merchant during the same week. [ZOZO data release](https://research.zozo.com/data.html) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)

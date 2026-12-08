@@ -6,7 +6,7 @@ authors:
   - family-names: Jursic
     given-names: Marin
 repository-code: "https://github.com/MarinJursic/driver-effect-explorer"
-abstract: "Offline evaluation of a browsing-based recommendation policy and a fixed item on the randomized left slot in ZOZOTOWN's men's campaign."
+abstract: "Offline evaluation of a browsing-based recommendation policy and a fixed item on ZOZOTOWN's first recommendation slot, with two storefront replications, an on-policy reference check and a sparse-feedback calibration."
 references:
   - type: conference-paper
     title: "Open Bandit Dataset and Pipeline: Towards Realistic and Reproducible Off-Policy Evaluation"

@@ -42,7 +42,7 @@ h2 {
   margin: 14pt 0 6pt;
   color: #183d29;
 }
-h2:nth-of-type(3) {
+h2:nth-of-type(3), h2:nth-of-type(5) {
   break-before: page;
   margin-top: 0;
   font-size: 28pt;

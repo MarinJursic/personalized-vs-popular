@@ -24,6 +24,19 @@ SOURCES = {
         "item_context.csv": "6d855c2b7e917d0448d71bbe62c023147495882c0fdc8c41e86fef86abf9fe09",
     }),
 }
+for campaign, catalog_hash, log_hash in [
+    ("women", "d27716d633b9bb9a895aabe2d242d1d9aec96d7934f376323062325e62a4b8fe",
+     "d1a4eafa28376a752a9ce4b20bc90003e6a2cda2879b6b24467e42a295620383"),
+    ("all", "88345bc52dea9965cf148f02c661d03ce566f278b2b870ec0c70c5d3da1c2d1c",
+     "f24fdf91e38de41dcd15f2482279358766556be04155b35882e327b465d104b7"),
+]:
+    SOURCES[campaign] = (f"https://huggingface.co/datasets/zozonext/open-bandit/resolve/{REVISION}/random/{campaign}/",
+                         {"item_context.csv": catalog_hash, f"{campaign}.csv": log_hash})
+SOURCES["bts-men"] = (f"https://huggingface.co/datasets/zozonext/open-bandit/resolve/{REVISION}/bts/men/", {
+    "men.csv": "f116bb11bd0b18f02ca69d313c790c63c006728b3fae28a562d7309e20a0e4b5",
+    "item_context.csv": "0d893e952910d60d645e27878256d9d928ffcdd0c8da3fe713ab2d9689f9653a",
+})
+ROW_COUNTS = {"full": 452949, "sample": 10000, "women": 864585, "all": 1374327}
 K = 34
 EPOCH = datetime(2019, 11, 24, tzinfo=timezone.utc)
 DAY = 86400
@@ -74,14 +87,19 @@ def read(source):
     folder = acquire(source)
     with (folder / "item_context.csv").open() as f:
         catalog = sorted(int(r["item_id"]) for r in csv.DictReader(f))
-    if catalog != list(range(K)):
-        raise ValueError("Unexpected men's item catalog")
+    size = len(catalog)
+    campaign = "men" if source in ("full", "sample") else source
+    if size != {"men": 34, "women": 46, "all": 80}[campaign] or catalog != list(range(size)):
+        raise ValueError("Unexpected campaign catalog")
     fields = [f"user-item_affinity_{a}" for a in catalog]
     seconds, actions, clicks, probabilities, histories = [], [], [], [], []
     positions = [0, 0, 0]
     start, end = None, None
-    with (folder / "men.csv").open() as f:
-        for row in csv.DictReader(f):
+    with (folder / f"{campaign}.csv").open() as f:
+        rows = csv.DictReader(f)
+        if set(fields) != {key for key in rows.fieldnames if key.startswith("user-item_affinity_")}:
+            raise ValueError("Affinity columns do not match catalog items")
+        for row in rows:
             stamp = datetime.fromisoformat(row["timestamp"])
             if stamp.utcoffset() != timezone.utc.utcoffset(stamp):
                 raise ValueError("Expected UTC timestamps")
@@ -89,7 +107,7 @@ def read(source):
             end = max(end or stamp, stamp)
             p, a, r = float(row["propensity_score"]), int(row["item_id"]), int(row["click"])
             pos = int(row["position"])
-            if pos not in (1, 2, 3) or a not in range(K) or r not in (0, 1) or abs(p - 1/K) > 1e-12:
+            if pos not in (1, 2, 3) or a not in range(size) or r not in (0, 1) or not abs(p - 1/size) <= 1e-12:
                 raise ValueError("Unexpected observation or randomization probability")
             positions[pos-1] += 1
             if pos == 1:
@@ -97,15 +115,15 @@ def read(source):
                 actions.append(a)
                 clicks.append(r)
                 probabilities.append(p)
-                histories.append([float(row[key]) for key in fields])
+                histories.append(np.fromiter((row[key] for key in fields), dtype=float, count=size))
     data = Slice(*(np.asarray(x) for x in (seconds, actions, clicks, probabilities, histories)))
-    expected = 452949 if source == "full" else 10000
+    expected = ROW_COUNTS[source]
     if sum(positions) != expected or not np.isfinite(data.affinity).all() or (data.affinity < 0).any():
         raise ValueError("Incomplete log or invalid affinities")
     return data, {"rows": expected, "position_counts": positions, "window_utc": [
-        start.isoformat(), end.isoformat()], "position": 1, "catalog_size": K,
-        "revision": REVISION if source == "full" else SAMPLE_REVISION,
-        "files_sha256": SOURCES[source][1], "directory": "random/men"}
+        start.isoformat(), end.isoformat()], "position": 1, "catalog_size": size,
+        "revision": SAMPLE_REVISION if source == "sample" else REVISION,
+        "files_sha256": SOURCES[source][1], "directory": f"random/{campaign}"}
 
 
 def split(data):

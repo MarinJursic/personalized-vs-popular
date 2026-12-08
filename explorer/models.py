@@ -3,14 +3,13 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .data import K
-
 
 def fixed_item(train):
-    n = np.bincount(train.action, minlength=K)
+    size = train.affinity.shape[1]
+    n = np.bincount(train.action, minlength=size)
     if (n == 0).any():
         raise ValueError("Training lacks an eligible item")
-    return int(np.argmax(np.bincount(train.action, weights=train.click, minlength=K) / n))
+    return int(np.argmax(np.bincount(train.action, weights=train.click, minlength=size) / n))
 
 
 def cells(data, browsing):
@@ -18,7 +17,7 @@ def cells(data, browsing):
     active = np.any(data.affinity > 0, axis=1) if browsing else np.zeros(len(data))
     keys, group = np.unique(np.column_stack([data.action, own, active]), axis=0, return_inverse=True)
     a, own, active = keys.T
-    one_hot = np.eye(K)[a.astype(int)]
+    one_hot = np.eye(data.affinity.shape[1])[a.astype(int)]
     parts = [np.ones((len(a), 1)), one_hot]
     if browsing:
         parts += [np.log1p(own)[:, None], active[:, None] * one_hot]
@@ -31,11 +30,12 @@ class ClickModel:
     browsing: bool
 
     def scores(self, affinity):
+        size = affinity.shape[1]
         b = self.coefficients
-        score = np.broadcast_to(b[0] + b[1:K+1], affinity.shape)
+        score = np.broadcast_to(b[0] + b[1:size+1], affinity.shape)
         if self.browsing:
             active = np.any(affinity > 0, axis=1, keepdims=True)
-            score = score + b[K+1] * np.log1p(affinity) + active * b[K+2:]
+            score = score + b[size+1] * np.log1p(affinity) + active * b[size+2:]
         return score
 
     def choose(self, affinity):

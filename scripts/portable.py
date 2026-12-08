@@ -16,11 +16,16 @@ def build():
     download = "data:application/json;base64," + base64.b64encode(result).decode("ascii")
     # JSON is raw text in a script element. Escape '<' so strings cannot close that element.
     embedded = result.decode("utf-8").replace("<", r"\u003c")
+    replications = (APP / "data/replications.json").read_bytes()
+    rep_download = "data:application/json;base64," + base64.b64encode(replications).decode("ascii")
+    rep_json = replications.decode("utf-8").replace("<", r"\u003c")
     replacements = {
+        'href="data/replications.json"': f'href="{rep_download}"',
         '<link rel="stylesheet" href="style.css" />': f"<style>\n{css}</style>",
         '    <script src="app.js" defer></script>\n': "",
         'href="data/results.json"': f'href="{download}"',
         '</body>': f'<script type="application/json" id="embedded-results">{embedded}</script>\n'
+                   f'<script type="application/json" id="embedded-replications">{rep_json}</script>\n'
                    f'<script>\n{script}</script>\n</body>',
     }
     for old, new in replacements.items():

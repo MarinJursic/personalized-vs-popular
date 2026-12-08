@@ -10,6 +10,7 @@ import { chromium } from "playwright-core";
   const data = JSON.parse(
     await readFile(join(root, "data/results.json"), "utf8"),
   );
+  const extra = JSON.parse(await readFile(join(root,"data/replications.json"),"utf8"));
   const types = {
     ".html": "text/html",
     ".js": "text/javascript",
@@ -172,6 +173,25 @@ import { chromium } from "playwright-core";
         true,
         `Overflow at ${width}`,
       );
+      for (const [key, row] of Object.entries(extra.campaigns)) {
+        await page.locator("#campaign").selectOption(key);
+        assert.equal(await page.locator("#rep-reach").innerText(), (100*row.comparisons.global.impressions/row.splits.test.n).toFixed(2)+"%");
+        assert.equal(await page.locator("#rep-history-bar").evaluate(el=>el.value), row.changed_from_zero/row.splits.test.n);
+        assert.ok((await page.locator("#rep-default").innerText()).includes(number(row.changed_from_zero)+" model picks"));
+        assert.ok((await page.locator("#rep-outcomes").innerText()).includes(number(row.replay.disagreements_on_zero_history)+" disagreements"));
+      }
+      await page.getByText("What gain would justify a trial?", {exact:true}).click();
+      for (const [value, expected] of [["0.1","8.80 percentage points"],["2","exceeds the binary-click ceiling"],["","Enter a nonnegative"],["-1","Enter a nonnegative"],["0","0.00 percentage points"]]) {
+        await page.locator("#gain-target").fill(value);
+        assert.ok((await page.locator("#plan-output").innerText()).includes(expected));
+      }
+      await page.getByText("Check against a policy ZOZO actually ran", {exact:true}).click();
+      assert.ok((await page.locator("#reference-result").innerText()).includes(dec(extra.online_reference.estimates.ips.rate,2)));
+      await page.getByText("How sparse feedback can hide a difference", {exact:true}).click();
+      assert.ok((await page.locator("#calibration").innerText()).includes("88.7%"));
+      const repDownload = page.waitForEvent("download");
+      await page.getByRole("link",{name:/Download replication results/}).click();
+      assert.deepEqual(JSON.parse(await readFile(await (await repDownload).path(),"utf8")),extra);
       const downloadP = page.waitForEvent("download");
       await page.getByRole("link", { name: "Export JSON" }).click();
       const download = await downloadP;
@@ -228,6 +248,8 @@ import { chromium } from "playwright-core";
           .changed_from_zero,
       ),
     );
+    await standalone.locator("#campaign").selectOption("women");
+    assert.ok((await standalone.locator("#rep-count").innerText()).includes("125,310"));
     const exportReady = standalone.waitForEvent("download");
     await standalone.getByRole("link", { name: "Export JSON" }).click();
     const exported = await exportReady;
