@@ -6,7 +6,7 @@ Would showing a shopper an item based on their browsing history get more clicks 
 
 [![A browsing input moves a different item into first place. The folded chart opens to show each item’s change in rank.](docs/showcase.webp)](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.1.0/showcase.mp4)
 
-[Download the interactive explorer](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.1.0/explorer.html) · [Watch the 10-second recording](docs/showcase.mp4)
+[Download the interactive explorer](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.1.0/explorer.html) · [Download the 10-second MP4](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.1.0/showcase.mp4)
 
 ## What the experiment showed
 

@@ -36,6 +36,7 @@ class ReleaseMetadata(unittest.TestCase):
         gain = cohort["contextual_minus"]["pooled"]["dr"]["difference"]
         self.assertIn(f'{gain:.3f}'.replace("-", "−") + " clicks per 1,000", docs)
         self.assertIn("(docs/showcase.webp)", docs)
-        self.assertIn("(docs/showcase.mp4)", docs)
+        version = (ROOT / "VERSION").read_text().strip()
+        self.assertIn(f"/releases/download/v{version}/showcase.mp4)", docs)
         self.assertRegex((ROOT / "docs/showcase.webp").read_bytes()[:16], b"^RIFF....WEBP")
         self.assertIn(b"ftyp", (ROOT / "docs/showcase.mp4").read_bytes()[:16])
