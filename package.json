@@ -1,0 +1,10 @@
+{
+  "name": "driver-effect-explorer",
+  "private": true,
+  "scripts": {
+    "test:browser": "node tests/browser.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.62.1"
+  }
+}

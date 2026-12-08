@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
+    <meta name="theme-color" content="#0f0f0f" />
+    <meta
+      name="description"
+      content="Inspect whether prior item clicks support changing the first recommendation in ZOZOTOWN’s historical men’s campaign."
+    />
+    <title>Driver and Effect Explorer</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23dafa9c'/%3E%3Cpath d='M6 22h7m-2-6h10m-3-6h8' stroke='%23101010' stroke-width='4'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#decision">Skip to decision</a>
+    <header>
+      <div class="wrap top">
+        <a class="brand" href="#decision"
+          ><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span
+          >Driver and Effect Explorer</a
+        >
+        <nav aria-label="Report">
+          <a href="#decision">Decision</a><a href="#signals">Signals</a
+          ><a href="#method">Method</a>
+        </nav>
+        <a
+          class="export"
+          href="data/results.json"
+          download="driver-and-effect-results.json"
+          >Export JSON <span aria-hidden="true">↓</span></a
+        >
+      </div>
+    </header>
+    <main id="decision">
+      <div id="load-status" role="status">Loading the measured results…</div>
+      <noscript
+        >This dashboard uses JavaScript.
+        <a href="data/results.json"
+          >Open the measured results export.</a
+        ></noscript
+      >
+      <div id="report" hidden>
+        <section class="hero">
+          <div class="wrap hero-inner">
+            <div class="scope">
+              <span><i></i> ZOZOTOWN <b>/</b> Men’s campaign</span
+              ><span>First position · left slot</span>
+            </div>
+            <div class="hero-grid">
+              <article class="verdict" data-enter>
+                <p class="eyebrow">Recommendation decision</p>
+                <h1 id="decision-title"></h1>
+                <p class="lead" id="decision-copy"></p>
+                <div class="primary-stat">
+                  <strong id="primary-value"></strong
+                  ><span
+                    >estimated extra clicks<br />per 1,000 impressions</span
+                  >
+                </div>
+                <p class="interval-note" id="primary-note"></p>
+                <a class="action" href="#signals"
+                  >Inspect the changed choices
+                  <span aria-hidden="true">↘</span></a
+                >
+              </article>
+              <div class="plot-card" id="comparison" data-enter>
+                <div class="card-top">
+                  <span class="eyebrow">Held-out estimates</span
+                  ><label
+                    >Estimator
+                    <select id="estimator">
+                      <option value="ips">IPS</option>
+                      <option value="snips">SNIPS</option>
+                    </select></label
+                  >
+                </div>
+                <h2>Policy comparison</h2>
+                <div class="seg" role="group" aria-label="Chart measure">
+                  <button data-mode="rate" aria-pressed="true">
+                    Clicks per 1,000</button
+                  ><button data-mode="difference" aria-pressed="false">
+                    Difference vs fixed
+                  </button>
+                </div>
+                <div class="chart" id="chart" aria-live="polite"></div>
+                <div class="legend">
+                  <span class="legend-point"></span>Estimate
+                  <span class="legend-line"></span>95% block interval
+                </div>
+                <div
+                  class="policy-detail"
+                  id="policy-detail"
+                  aria-live="polite"
+                ></div>
+              </div>
+            </div>
+            <div class="facts">
+              <div>
+                <span>Test period · UTC</span><strong>28–30 Nov 2019</strong>
+              </div>
+              <div>
+                <span>Test impressions</span><strong id="test-n"></strong>
+              </div>
+              <div>
+                <span>Eligible items</span><strong id="catalog"></strong>
+              </div>
+              <div>
+                <span>Logging policy</span><strong>Uniform random</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="light" id="signals">
+          <div class="wrap section-pad">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Browsing signals</p>
+                <h2>Where browsing changed the pick</h2>
+              </div>
+              <p>
+                Each affinity score reflects past clicks on one candidate item.
+                Inspect how the fitted model ranked items with that history
+                present and with all scores set to zero.
+              </p>
+            </div>
+            <div class="signal-grid">
+              <div>
+                <label class="field-label" for="history-group"
+                  >Items with prior clicks</label
+                >
+                <select id="history-group" class="large-select">
+                  <option value="one">One item</option>
+                  <option value="many">Two or more items</option>
+                  <option value="none">No items</option>
+                </select>
+                <div class="flip">
+                  <span class="field-label">Choices changed by history</span
+                  ><strong id="change-n"></strong
+                  ><span id="change-caption"></span>
+                </div>
+                <p id="ablation-copy"></p>
+                <p id="association-copy"></p>
+              </div>
+              <div class="choices">
+                <h3>Items the model chose</h3>
+                <p id="choices-info"></p>
+                <div id="choices-table" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="method" id="method">
+          <div class="wrap section-pad">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Evidence and methods</p>
+                <h2>What the log can resolve</h2>
+              </div>
+              <p id="support-copy"></p>
+            </div>
+            <details open>
+              <summary>Support when the policies disagreed</summary>
+              <div class="detail-body">
+                <div id="support-stats" class="support-stats"></div>
+                <p id="sensitivity-copy"></p>
+                <p id="bound-copy"></p>
+                <label class="field-label" for="time-block"
+                  >Inspect a four-hour test block · UTC</label
+                ><select class="large-select" id="time-block"></select>
+                <p id="block-result" aria-live="polite"></p>
+              </div>
+            </details>
+            <details>
+              <summary>Chronology and click models</summary>
+              <div class="detail-body">
+                <p id="split-copy"></p>
+                <p id="model-copy"></p>
+                <p id="ablation-result"></p>
+              </div>
+            </details>
+            <details>
+              <summary>Weighting, intervals and overlap</summary>
+              <div class="detail-body">
+                <p>
+                  For each logged impression, divide the policy’s probability of
+                  choosing the displayed item by its recorded display
+                  probability. IPS averages the resulting weighted clicks across
+                  all test impressions. SNIPS divides their sum by total weight.
+                  Effective sample size (ESS) is squared total weight divided by
+                  the sum of squared weights.
+                </p>
+                <p id="overlap-copy"></p>
+                <p id="blocks-copy"></p>
+              </div>
+            </details>
+            <details>
+              <summary>Dataset, position and item availability</summary>
+              <div class="detail-body">
+                <p id="source-copy"></p>
+                <p>
+                  Position 1 was the leftmost of three items. All 34 catalog
+                  items appeared in each split. The release provides a campaign
+                  catalog and no per-impression stock mask. Evaluation assumes
+                  the same items were eligible throughout and that neighboring
+                  items do not change the left-slot response.
+                </p>
+                <p>
+                  Results describe historical first-position clicks. Shopper
+                  gender is unspecified. Purchases, revenue and the effect of
+                  deploying a new policy are outside this experiment.
+                </p>
+              </div>
+            </details>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap footer-inner">
+        <div>
+          <strong>Driver and Effect Explorer</strong>
+          <p>Derived from the Open Bandit Dataset by ZOZO Research.</p>
+        </div>
+        <div class="sources">
+          <a href="https://research.zozo.com/data.html">Data release ↗</a
+          ><a
+            href="https://huggingface.co/datasets/zozonext/open-bandit/tree/90a1283aecd19026caf15a0840af1176a41f6a76/random/men"
+            >Pinned files ↗</a
+          ><a href="https://arxiv.org/abs/2008.07146">Research paper ↗</a
+          ><a href="https://creativecommons.org/licenses/by/4.0/"
+            >CC BY 4.0 ↗</a
+          >
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
