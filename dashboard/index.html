@@ -220,6 +220,21 @@
               <div class="detail-body"><p id="reference-result"></p><p id="reference-support"></p></div>
             </details>
             <details>
+              <summary>Can a policy learn directly from logged clicks?</summary>
+              <div class="detail-body">
+                <p>The second study learned a distribution over items for each browsing-history group. The comparator learned one distribution for everyone. Each chose its regularization strength on validation traffic.</p>
+                <label for="policy-log">Evaluation traffic</label>
+                <select id="policy-log" class="large-select">
+                  <option value="separate">Women · separate Thompson-sampling log</option>
+                  <option value="men">Men · uniform random</option>
+                  <option value="women">Women · uniform random</option>
+                  <option value="all">General · uniform random</option>
+                </select>
+                <p id="learning-gain" aria-live="polite"></p><p id="learning-support"></p><p id="learning-temperature"></p>
+                <a href="data/policy-study.json" download="policy-study.json">Download the learned policies and estimates ↓</a>
+              </div>
+            </details>
+            <details>
               <summary>Follow-up check using click predictions</summary>
               <div class="detail-body">
                 <p>

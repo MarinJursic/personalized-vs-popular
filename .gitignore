@@ -6,3 +6,4 @@ __pycache__/
 *.csv
 *.npz
 node_modules/
+.release/

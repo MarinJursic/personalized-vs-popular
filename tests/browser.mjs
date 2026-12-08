@@ -11,6 +11,7 @@ import { chromium } from "playwright-core";
     await readFile(join(root, "data/results.json"), "utf8"),
   );
   const extra = JSON.parse(await readFile(join(root,"data/replications.json"),"utf8"));
+  const learning = JSON.parse(await readFile(join(root,"data/policy-study.json"),"utf8"));
   const types = {
     ".html": "text/html",
     ".js": "text/javascript",
@@ -192,6 +193,15 @@ import { chromium } from "playwright-core";
       const repDownload = page.waitForEvent("download");
       await page.getByRole("link",{name:/Download replication results/}).click();
       assert.deepEqual(JSON.parse(await readFile(await (await repDownload).path(),"utf8")),extra);
+      await page.getByText("Can a policy learn directly from logged clicks?", {exact:true}).click();
+      for (const [key, row] of Object.entries({separate:learning.separate_women, ...learning.campaigns})) {
+        await page.locator("#policy-log").selectOption(key);
+        assert.ok((await page.locator("#learning-gain").innerText()).includes(dec(row.evaluation.contextual_minus.pooled.dr.difference,3)));
+        assert.ok((await page.locator("#learning-support").innerText()).includes(number(row.evaluation.n)));
+      }
+      const studyDownload = page.waitForEvent("download");
+      await page.getByRole("link",{name:/Download the learned policies/}).click();
+      assert.deepEqual(JSON.parse(await readFile(await (await studyDownload).path(),"utf8")),learning);
       const downloadP = page.waitForEvent("download");
       await page.getByRole("link", { name: "Export JSON" }).click();
       const download = await downloadP;

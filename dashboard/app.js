@@ -19,7 +19,7 @@
     return response.json();
   }
   try {
-    const [d, rep] = await Promise.all([loadResults("results"), loadResults("replications")]);
+    const [d, rep, study] = await Promise.all(["results", "replications", "policy-study"].map(loadResults));
     if (d.schema_version !== 1) throw new Error("Unexpected result format");
     const policies = d.policies;
     const testN = d.splits.test.n;
@@ -255,6 +255,18 @@
     const ref = rep.online_reference, ips = ref.estimates.ips;
     put("reference-result", `The separate Thompson-sampling log estimated ${dec(ips.rate)} clicks per 1,000 for the uniform policy. ZOZO observed ${dec(ref.on_policy.observed_rate)} when it actually showed uniform recommendations. Estimated gap ${signed(ips.gap)} (paired time-block interval ${range(ips.gap_ci)}).`);
     put("reference-support", `The source had ${n(ref.source.n)} comparable displays, with an effective sample size of ${n(Math.round(ref.source.ess))} after weighting. This checks the uniform target on the same merchant and dates. The personalized policy was evaluated offline.`);
+    function renderLearning() {
+      const key = byId("policy-log").value;
+      const cohort = key === "separate" ? study.separate_women : study.campaigns[key];
+      const result = cohort.evaluation;
+      const primary = result.contextual_minus.pooled.dr;
+      const matched = result.contextual_minus.same_temperature.dr;
+      put("learning-gain", `History-aware minus pooled: ${signed(primary.difference, 3)} estimated clicks per 1,000. Paired 95% block interval ${range(primary.ci, 3)}.`);
+      put("learning-support", `${n(result.n)} held-out displays. Weighting gives the history-aware policy an effective sample size of ${n(Math.round(result.policies.contextual.ess))}. This measures historical click value.`);
+      put("learning-temperature", `In a follow-up check, holding regularization equal gives a difference of ${signed(matched.difference, 3)} per 1,000. This comparison isolates the fitted history groups at the selected temperature.`);
+    }
+    byId("policy-log").addEventListener("change", renderLearning);
+    renderLearning();
     byId("report").hidden = false;
     byId("load-status").hidden = true;
   } catch (error) {

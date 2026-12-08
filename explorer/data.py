@@ -36,6 +36,10 @@ SOURCES["bts-men"] = (f"https://huggingface.co/datasets/zozonext/open-bandit/res
     "men.csv": "f116bb11bd0b18f02ca69d313c790c63c006728b3fae28a562d7309e20a0e4b5",
     "item_context.csv": "0d893e952910d60d645e27878256d9d928ffcdd0c8da3fe713ab2d9689f9653a",
 })
+SOURCES["bts-women"] = (f"https://huggingface.co/datasets/zozonext/open-bandit/resolve/{REVISION}/bts/women/", {
+    "women.csv": "01a8cc23bc1dd15870f1546215b53aec08b3e59943276f7ce2d70240060dd162",
+    "item_context.csv": "d215dd348b25d02956536fef297580268db1228dff1d57039814fcd15ebe500f",
+})
 ROW_COUNTS = {"full": 452949, "sample": 10000, "women": 864585, "all": 1374327}
 K = 34
 EPOCH = datetime(2019, 11, 24, tzinfo=timezone.utc)

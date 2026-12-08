@@ -2,11 +2,19 @@ cff-version: 1.2.0
 message: "When referencing this analysis, cite the software and the original Open Bandit Dataset paper."
 title: "Driver and Effect Explorer"
 type: software
+version: "1.0.0"
+date-released: 2026-12-08
+license: MIT
+keywords:
+  - contextual bandits
+  - off-policy evaluation
+  - policy learning
+  - recommender systems
 authors:
   - family-names: Jursic
     given-names: Marin
 repository-code: "https://github.com/MarinJursic/driver-effect-explorer"
-abstract: "Offline evaluation of a browsing-based recommendation policy and a fixed item on ZOZOTOWN's first recommendation slot, with two storefront replications, an on-policy reference check and a sparse-feedback calibration."
+abstract: "Offline evaluation of a browsing-based recommendation policy and a fixed item on ZOZOTOWN's first recommendation slot, with storefront replications, an on-policy reference check, KL-regularized stochastic policy learning and doubly robust estimation on separate logged traffic."
 references:
   - type: conference-paper
     title: "Open Bandit Dataset and Pipeline: Towards Realistic and Reproducible Off-Policy Evaluation"

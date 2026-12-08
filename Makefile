@@ -2,7 +2,7 @@ PYTHON ?= python3
 PY = .venv/bin/python
 PORT ?= 8000
 
-.PHONY: replicate benchmark serve ingest smoke evaluate test verify verify-all browser portable brief
+.PHONY: learn release replicate benchmark serve ingest smoke evaluate test verify verify-all browser portable brief
 
 serve:
 	$(PYTHON) -m http.server $(PORT) --bind 127.0.0.1 --directory dashboard
@@ -25,6 +25,13 @@ evaluate: .venv/ready
 test: .venv/ready
 	$(PY) -m unittest discover -s tests -v
 
+learn: .venv/ready
+	$(PY) -m explorer.policy_study
+	$(PYTHON) scripts/portable.py
+
+release:
+	$(PYTHON) scripts/release.py
+
 replicate: .venv/ready
 	$(PY) -m explorer.replicate
 	$(PYTHON) scripts/portable.py
@@ -37,6 +44,7 @@ portable:
 
 verify: test smoke
 	$(PY) -m explorer.replicate --check
+	$(PY) -m explorer.policy_study --check
 	$(PYTHON) scripts/portable.py --check
 
 browser:
