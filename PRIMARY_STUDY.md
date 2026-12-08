@@ -12,13 +12,9 @@ Two [pre-specified replications](REPLICATION_PROTOCOL.md) bring the comparison t
 
 The [research report](RESEARCH.md) explains the missing-outcome bounds, an exact rare-click calibration and a check against a policy ZOZO actually deployed. On separate men's traffic the off-policy uniform estimate was 5.27 clicks per 1,000, compared with 5.50 observed on uniform traffic. The [serving benchmark](INFERENCE.md) verifies identical choices for a shortcut that skips scoring the zero-history rows. [Replication and calibration export](dashboard/data/replications.json)
 
-## Open the dashboard
+## Try the explorer
 
-For the offline version, download [explorer.html](docs/explorer.html) using GitHub’s **Download raw file** button and open it in a browser. The file includes the charts, drilldowns and measured JSON. It runs without a server or network connection.
-
-From the repository root, run `make serve` and open [localhost:8000](http://localhost:8000). This serves the committed result with Python 3 and requires no package installation or data download. The server exposes only `dashboard/` on the loopback interface. Use `make serve PORT=8080` to change the port.
-
-Compare absolute or incremental click estimates, switch between IPS and SNIPS, and select a policy to see its support. Inspect how prior clicks change the selected item, drill into a four-hour test block, or download the [measured JSON](dashboard/data/results.json). The export includes fitted coefficients, validation scores, intervals, counts, checksums and attribution. Follow-up estimates and group rates live under the separate `followup` key.
+Open [the single-file explorer](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.1.0/explorer.html) in a browser. Select a browsing history and follow the item that moves into first place. “Study results” opens the measured policy comparison. “Explore all estimates” opens the detailed evidence, including storefronts, estimator choices and time blocks. Both views work offline in the downloaded file. For a local server, run `make serve` and open [localhost:8000](http://localhost:8000).
 
 ## Held-out result
 
@@ -37,7 +33,7 @@ The comparison uses the full official Uniform Random men’s storefront campaign
 
 ### Follow-up checks
 
-Added after inspecting the primary test result. The policies, split, primary estimator and selection rule are the ones in the [original evaluation](https://github.com/MarinJursic/driver-effect-explorer/tree/2ca3827dad4bff993d73e6645fea4dc52f872745).
+Added after inspecting the primary test result. The policies, split, primary estimator and selection rule are the ones in the [original evaluation](https://github.com/MarinJursic/personalized-vs-popular/tree/2ca3827dad4bff993d73e6645fea4dc52f872745).
 
 * **History and clicking.** In the test log, impressions with any positive affinity recorded 28 clicks in 1,672 displays (16.75 per 1,000). Impressions with all-zero affinities recorded 325 in 62,542 (5.20 per 1,000). These are raw rates under random item assignment. Shopper histories were observed. The difference between groups cannot establish the value of using history to choose the item.
 * **Model-assisted sensitivity.** For a deterministic policy, doubly robust evaluation adds the predicted click probability for its pick to the importance-weighted residual on the displayed item. Both policies use the same frozen reward predictor within each contrast. With the browsing predictor, the paired difference is +0.027 per 1,000 (95% interval −0.004 to +0.061). With the item-only predictor it is +0.023 (−0.004 to +0.054). The browsing predictor contributes +0.00045 per 1,000 through its predictions on all contexts and +0.02611 through the difference in logged residual corrections. Neither estimator adds an observed click on the 73 disagreements. Their intervals use the primary four-hour block procedure. [Dudík, Langford and Li (2011)](https://arxiv.org/abs/1103.4601)
@@ -81,7 +77,7 @@ The primary interval resamples 18 contiguous four-hour UTC blocks 10,000 times w
 
 ## Provenance and attribution
 
-Marin Jursic developed this independent study with OpenAI Codex assistance in implementation, analysis, testing and writing. ZOZO conducted the original storefront experiment.
+I used OpenAI Codex to help implement, test, analyze and write up this study. ZOZO conducted the original storefront experiment.
 
 Data from **ZOZO Research, Open Bandit Dataset v1.0**, distributed under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Yuta Saito, Shunsuke Aihara, Megumi Matsutani and Yusuke Narita describe the ZOZOTOWN experiment in [Open Bandit Dataset and Pipeline](https://arxiv.org/abs/2008.07146). This project filtered one position, fitted policies and derived aggregate estimates from the release. [ZOZO data release](https://research.zozo.com/data.html) · [Full pinned dataset directory](https://huggingface.co/datasets/zozonext/open-bandit/tree/90a1283aecd19026caf15a0840af1176a41f6a76/random/men)
 

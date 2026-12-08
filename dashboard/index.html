@@ -1,324 +1,66 @@
 <!doctype html>
-<html lang="en" data-type="software" data-radius="sharp">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="page-type" content="software" />
-    <meta name="site-kind" content="software" />
-    <meta name="theme-color" content="#0f0f0f" />
-    <meta
-      name="description"
-      content="Inspect whether prior item clicks support changing the first recommendation in ZOZOTOWN’s historical men’s campaign."
-    />
-    <title>Driver and Effect Explorer</title>
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23dafa9c'/%3E%3Cpath d='M6 22h7m-2-6h10m-3-6h8' stroke='%23101010' stroke-width='4'/%3E%3C/svg%3E"
-    />
-    <link rel="stylesheet" href="style.css" />
-    <script src="app.js" defer></script>
-  </head>
-  <body>
-    <a class="skip" href="#decision">Skip to decision</a>
-    <header>
-      <div class="wrap top">
-        <a class="brand" href="#decision"
-          ><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span
-          >Driver and Effect Explorer</a
-        >
-        <nav aria-label="Report">
-          <a href="#decision">Decision</a><a href="#signals">Signals</a
-          ><a href="#method">Method</a>
-        </nav>
-        <a
-          class="export"
-          href="data/results.json"
-          download="driver-and-effect-results.json"
-          >Export JSON <span aria-hidden="true">↓</span></a
-        >
-      </div>
+<html lang="en" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <title>Driver and Effect Explorer · Personalized vs. popular</title>
+  <meta name="description" content="Change a browsing history and see which of 34 items a trained recommendation model puts first.">
+  <meta property="og:title" content="Personalized vs. popular · Driver and Effect Explorer">
+  <meta property="og:description" content="See how browsing history changes the first pick in a historical ZOZOTOWN experiment.">
+  <meta name="theme-color" content="#f7f6f1">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="rank.css">
+  <script src="rank.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#history">Skip to browsing history</a>
+  <main id="viewer">
+  <section class="sheet wrap" aria-labelledby="viewer-title">
+    <header class="mast">
+      <div class="wordmark"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Driver and Effect Explorer</div>
+      <button class="study-link" id="results-button" type="button" aria-haspopup="dialog">Study results <span aria-hidden="true">↗</span></button>
     </header>
-    <main id="decision">
-      <div id="load-status" role="status">Loading the measured results…</div>
-      <noscript
-        >This dashboard uses JavaScript.
-        <a href="data/results.json"
-          >Open the measured results export.</a
-        ></noscript
-      >
-      <div id="report" hidden>
-        <section class="hero">
-          <div class="wrap hero-inner">
-            <div class="scope">
-              <span><i></i> ZOZOTOWN <b>/</b> Men’s campaign</span
-              ><span>First position · left slot</span>
-            </div>
-            <div class="hero-grid">
-              <article class="verdict" data-enter>
-                <p class="eyebrow">Recommendation decision</p>
-                <h1 id="decision-title"></h1>
-                <p class="lead" id="decision-copy"></p>
-                <div class="primary-stat">
-                  <strong id="primary-value"></strong
-                  ><span
-                    >estimated extra clicks<br />per 1,000 impressions</span
-                  >
-                </div>
-                <p class="interval-note" id="primary-note"></p>
-                <a class="action" href="#signals"
-                  >Inspect the changed choices
-                  <span aria-hidden="true">↘</span></a
-                >
-              </article>
-              <div class="plot-card" id="comparison" data-enter>
-                <div class="card-top">
-                  <span class="eyebrow">Held-out estimates</span
-                  ><label
-                    >Estimator
-                    <select id="estimator">
-                      <option value="ips">IPS</option>
-                      <option value="snips">SNIPS</option>
-                    </select></label
-                  >
-                </div>
-                <h2>Policy comparison</h2>
-                <div class="seg" role="group" aria-label="Chart measure">
-                  <button data-mode="rate" aria-pressed="true">
-                    Clicks per 1,000</button
-                  ><button data-mode="difference" aria-pressed="false">
-                    Difference vs fixed
-                  </button>
-                </div>
-                <div class="chart" id="chart" aria-live="polite"></div>
-                <div class="legend">
-                  <span class="legend-point"></span>Estimate
-                  <span class="legend-line"></span>95% block interval
-                </div>
-                <div
-                  class="policy-detail"
-                  id="policy-detail"
-                  aria-live="polite"
-                ></div>
-              </div>
-            </div>
-            <div class="facts">
-              <div>
-                <span>Test period · UTC</span><strong>28–30 Nov 2019</strong>
-              </div>
-              <div>
-                <span>Test impressions</span><strong id="test-n"></strong>
-              </div>
-              <div>
-                <span>Eligible items</span><strong id="catalog"></strong>
-              </div>
-              <div>
-                <span>Logging policy</span><strong>Uniform random</strong>
-              </div>
-            </div>
-          </div>
-        </section>
-        <section class="light" id="signals">
-          <div class="wrap section-pad">
-            <div class="section-head">
-              <div>
-                <p class="eyebrow">Browsing signals</p>
-                <h2>Where browsing changed the pick</h2>
-              </div>
-              <p>
-                Each affinity score reflects past clicks on one candidate item.
-                Inspect how the fitted model ranked items with that history
-                present and with all scores set to zero.
-              </p>
-            </div>
-            <div class="signal-grid">
-              <div>
-                <label class="field-label" for="history-group"
-                  >Items with prior clicks</label
-                >
-                <select id="history-group" class="large-select">
-                  <option value="one">One item</option>
-                  <option value="many">Two or more items</option>
-                  <option value="none">No items</option>
-                </select>
-                <div class="flip">
-                  <span class="field-label">Choices changed by history</span
-                  ><strong id="change-n"></strong
-                  ><span id="change-caption"></span>
-                </div>
-                <p id="ablation-copy"></p>
-                <p id="association-copy"></p>
-                <p id="observed-rates"></p>
-              </div>
-              <div class="choices">
-                <h3>Items the model chose</h3>
-                <p id="choices-info"></p>
-                <div id="choices-table" aria-live="polite"></div>
-              </div>
-            </div>
-          </div>
-        </section>
-        <section class="light campaign-panel" id="replications">
-          <div class="wrap section-pad">
-            <div class="section-head">
-              <div><p class="eyebrow">Storefront replications</p><h2>What changed across storefronts?</h2></div>
-              <p>Each storefront had its own catalog, trained model and fixed item. All three used the same first slot, dates and evaluation rules.</p>
-            </div>
-            <div class="signal-grid">
-              <div><label class="field-label" for="campaign">Storefront campaign</label>
-                <select id="campaign" class="large-select"><option value="all">General storefront</option><option value="women">Women’s storefront</option><option value="men">Men’s storefront</option></select>
-                <div class="flip"><span class="field-label">Different from the fixed pick</span><strong id="rep-reach"></strong><span id="rep-count"></span></div>
-                <div class="reach-chart" aria-label="Share of this campaign’s test impressions">
-                  <label for="rep-policy-bar">Model differs from fixed <span id="rep-policy-label"></span></label>
-                  <meter id="rep-policy-bar" min="0" max="1"></meter>
-                  <label for="rep-history-bar">Restoring history changes the pick <span id="rep-history-label"></span></label>
-                  <meter id="rep-history-bar" min="0" max="1"></meter>
-                </div>
-              </div>
-              <div class="choices" aria-live="polite">
-                <h3 id="rep-value"></h3><p id="rep-interval"></p><p id="rep-default"></p><p id="rep-outcomes"></p>
-                <a href="data/replications.json" download="storefront-replications.json">Download replication results ↓</a>
-              </div>
-            </div>
-          </div>
-        </section>
-        <section class="method" id="method">
-          <div class="wrap section-pad">
-            <div class="section-head">
-              <div>
-                <p class="eyebrow">Evidence and methods</p>
-                <h2>What the log can resolve</h2>
-              </div>
-              <p id="support-copy"></p>
-            </div>
-            <details open>
-              <summary>Support when the policies disagreed</summary>
-              <div class="detail-body">
-                <div id="support-stats" class="support-stats"></div>
-                <p id="sensitivity-copy"></p>
-                <p id="bound-copy"></p>
-                <label class="field-label" for="time-block"
-                  >Inspect a four-hour test block · UTC</label
-                ><select class="large-select" id="time-block"></select>
-                <p id="block-result" aria-live="polite"></p>
-              </div>
-            </details>
-            <details>
-              <summary>What gain would justify a trial?</summary>
-              <div class="detail-body">
-                <p>For the men’s storefront, enter a minimum worthwhile gain across all first-slot impressions. The calculation holds the historical share of changed picks constant.</p>
-                <label for="gain-target">Target extra clicks per 1,000 impressions</label>
-                <input type="number" id="gain-target" min="0" step="any" value="0.10" inputmode="decimal" />
-                <p id="plan-output" role="status"></p><p id="plan-volume"></p>
-              </div>
-            </details>
-            <details>
-              <summary>How sparse feedback can hide a difference</summary>
-              <div class="detail-body"><p id="compatible"></p><p id="calibration"></p></div>
-            </details>
-            <details>
-              <summary>Check against a policy ZOZO actually ran</summary>
-              <div class="detail-body"><p id="reference-result"></p><p id="reference-support"></p></div>
-            </details>
-            <details>
-              <summary>Can a policy learn directly from logged clicks?</summary>
-              <div class="detail-body">
-                <p>The second study learned a distribution over items for each browsing-history group. The comparator learned one distribution for everyone. Each chose its regularization strength on validation traffic.</p>
-                <label for="policy-log">Evaluation traffic</label>
-                <select id="policy-log" class="large-select">
-                  <option value="separate">Women · separate Thompson-sampling log</option>
-                  <option value="men">Men · uniform random</option>
-                  <option value="women">Women · uniform random</option>
-                  <option value="all">General · uniform random</option>
-                </select>
-                <p id="learning-gain" aria-live="polite"></p><p id="learning-support"></p><p id="learning-temperature"></p>
-                <a href="data/policy-study.json" download="policy-study.json">Download the learned policies and estimates ↓</a>
-              </div>
-            </details>
-            <details>
-              <summary>Follow-up check using click predictions</summary>
-              <div class="detail-body">
-                <p>
-                  After seeing the primary result, we checked the same policy
-                  choices using doubly robust estimation. For each impression,
-                  this starts with a predicted click probability and adds a
-                  weighted correction for the displayed item’s prediction error.
-                </p>
-                <p id="dr-result"></p>
-                <p id="dr-support"></p>
-                <p>
-                  These checks reuse the same three test days. A new randomized
-                  comparison on the changed choices would supply direct
-                  evidence.
-                  <a
-                    class="method-source"
-                    href="https://arxiv.org/abs/1103.4601"
-                    >Estimator paper ↗</a
-                  >
-                </p>
-              </div>
-            </details>
-            <details>
-              <summary>Chronology and click models</summary>
-              <div class="detail-body">
-                <p id="split-copy"></p>
-                <p id="model-copy"></p>
-                <p id="ablation-result"></p>
-              </div>
-            </details>
-            <details>
-              <summary>Weighting, intervals and overlap</summary>
-              <div class="detail-body">
-                <p>
-                  For each logged impression, divide the policy’s probability of
-                  choosing the displayed item by its recorded display
-                  probability. IPS averages the resulting weighted clicks across
-                  all test impressions. SNIPS divides their sum by total weight.
-                  Effective sample size (ESS) is squared total weight divided by
-                  the sum of squared weights.
-                </p>
-                <p id="overlap-copy"></p>
-                <p id="blocks-copy"></p>
-              </div>
-            </details>
-            <details>
-              <summary>Dataset, position and item availability</summary>
-              <div class="detail-body">
-                <p id="source-copy"></p>
-                <p>
-                  Position 1 was the leftmost of three items. All 34 catalog
-                  items appeared in each split. The release provides a campaign
-                  catalog and no per-impression stock mask. Evaluation assumes
-                  the same items were eligible throughout and that neighboring
-                  items do not change the left-slot response.
-                </p>
-                <p>
-                  Results describe historical first-position clicks. Shopper
-                  gender is unspecified. Purchases, revenue and the effect of
-                  deploying a new policy are outside this experiment.
-                </p>
-              </div>
-            </details>
-          </div>
-        </section>
+    <div class="title-row" data-enter>
+      <h1 id="viewer-title">Personalized <em>vs.</em> popular</h1>
+      <p>One recommendation slot. <br>34 items to choose from.</p>
+    </div>
+    <div class="instrument">
+      <div class="field-heading">
+        <div class="pick"><span class="micro">Popular pick</span><strong id="popular">—</strong></div>
+        <div class="pick personal"><span class="micro">Personalized pick</span><strong id="winner">—</strong></div>
       </div>
-    </main>
-    <footer>
-      <div class="wrap footer-inner">
-        <div>
-          <strong>Driver and Effect Explorer</strong>
-          <p>Derived from the Open Bandit Dataset by ZOZO Research.</p>
-        </div>
-        <div class="sources">
-          <a href="https://research.zozo.com/data.html">Data release ↗</a
-          ><a
-            href="https://huggingface.co/datasets/zozonext/open-bandit/tree/90a1283aecd19026caf15a0840af1176a41f6a76/random/men"
-            >Pinned files ↗</a
-          ><a href="https://arxiv.org/abs/2008.07146">Research paper ↗</a
-          ><a href="https://creativecommons.org/licenses/by/4.0/"
-            >CC BY 4.0 ↗</a
-          >
+      <div class="plot">
+        <canvas id="ranks" role="img" aria-label="Each strand connects one item's rank without browsing history to its rank with the selected history. First place is at the top at each end. Drag horizontally to unfold the chart."></canvas>
+      </div>
+      <div class="footnotes"><span>Without history</span><button type="button" class="unfold" id="unfold" aria-pressed="false">Unfold chart</button><span>With selected history</span></div>
+    </div>
+    <div class="controls">
+      <div class="inputs" id="history" tabindex="-1">
+        <span class="micro" id="history-title">Browsing history</span>
+        <div class="presets" role="group" aria-labelledby="history-title">
+          <button type="button" data-item="none" aria-pressed="false" aria-label="No browsing history"><i class="glyph empty" aria-hidden="true"></i><span>None</span></button>
+          <button type="button" data-item="27" aria-pressed="true" aria-label="Browse item 27"><i class="glyph triangle" aria-hidden="true"></i><span>Item 27</span></button>
+          <button type="button" data-item="2" aria-pressed="false" aria-label="Browse item 02"><i class="glyph square" aria-hidden="true"></i><span>Item 02</span></button>
+          <button type="button" data-item="6" aria-pressed="false" aria-label="Browse item 06"><i class="glyph diamond" aria-hidden="true"></i><span>Item 06</span></button>
         </div>
       </div>
-    </footer>
-  </body>
+      <button type="button" class="view-button" aria-label="Hide labels" aria-pressed="false" id="focus"><i class="frame-icon" aria-hidden="true"></i><span>Hide labels</span></button>
+    </div>
+    <footer><span>ZOZOTOWN · Men’s storefront · Nov 2019</span><a href="https://research.zozo.com/data.html">ZOZO Research ↗</a></footer>
+    <p class="sr" id="live" role="status" aria-live="polite"></p>
+    <noscript>Enable JavaScript to change the browsing history. The research results are in the repository README.</noscript>
+  </section>
+  </main>
+  <dialog id="study" aria-labelledby="study-title">
+    <div class="dialog-top"><span class="micro">Study results</span><button type="button" id="close" aria-label="Close study results">×</button></div>
+    <h2 id="study-title">Keep the popular item.</h2>
+    <p id="decision-copy"></p>
+    <table><caption>Estimated clicks per 1,000 displays</caption><thead><tr><th>Rule</th><th>Estimate</th><th>95% interval</th></tr></thead><tbody id="rates"></tbody></table>
+    <p>Each strand is one item. The left edge ranks items with no history. The right edge ranks them after the selected input. The first item is at the top. The curves connect ranks. The shapes identify example items.</p>
+    <p>The inputs use one positive affinity score at a time. Item 02 uses a score of 2. Items 27 and 06 use 1. These examples show how the trained model behaves. The table evaluates it across the full test period.</p>
+    <div class="sources"><a id="evidence-link" href="evidence.html">Explore all estimates ↗</a><a href="https://arxiv.org/abs/2008.07146">Original paper ↗</a><a href="https://creativecommons.org/licenses/by/4.0/">Data license ↗</a></div>
+  </dialog>
+</body>
 </html>

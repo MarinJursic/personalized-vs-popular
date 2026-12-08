@@ -2,7 +2,7 @@
 
 The original model tries to predict each item's clicks. This study instead learns the probabilities of displaying the items to maximize estimated click value. It asks whether learning a different distribution for each history group improves on fitting one distribution for everyone. On previously unused women's Thompson-sampling traffic, the estimated difference was **−0.003 clicks per 1,000**, with a paired 95% block interval of **−0.031 to +0.019**.
 
-[Design frozen before fitting](https://github.com/MarinJursic/driver-effect-explorer/tree/df499e73de15ff9aed8a263cd9e799bf0f97abea) · [Measured policy tables, validation paths and estimates](dashboard/data/policy-study.json) · [Mathematical brief (PDF)](docs/policy-learning.pdf)
+[Design frozen before fitting](https://github.com/MarinJursic/personalized-vs-popular/tree/df499e73de15ff9aed8a263cd9e799bf0f97abea) · [Measured policy tables, validation paths and estimates](dashboard/data/policy-study.json) · [Mathematical brief (PDF)](docs/policy-learning.pdf)
 
 ## From a single displayed item to a vector of training scores
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.0 · December 8, 2026
+
+The explorer now opens on the ranking of all 34 men's storefront items. Choose a browsing history, unfold the chart and compare the two first picks. The measured study is available from the results button. The README includes the results and a ten-second recording of the interactive view. The research estimates and frozen policies are the same as v1.0.0.
+
 ## v1.0.0 · December 8, 2026
 
 First tagged research release. The primary decision remains to keep the fixed first recommendation on the historical men's storefront.

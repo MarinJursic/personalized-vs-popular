@@ -1,55 +1,53 @@
-# Driver and Effect Explorer
+# Personalized vs. popular
 
-[![Verify study](https://github.com/MarinJursic/driver-effect-explorer/actions/workflows/verify.yml/badge.svg)](https://github.com/MarinJursic/driver-effect-explorer/actions/workflows/verify.yml) · [Release v1.0.0](https://github.com/MarinJursic/driver-effect-explorer/releases/tag/v1.0.0) · [Cite this software](CITATION.cff) · [MIT code license](LICENSE)
+Would showing a shopper an item based on their browsing history get more clicks than showing everyone the same popular item?
 
-**Should a retailer use a shopper’s past clicks to choose the first recommendation, or show everyone the same popular item?** Keep the fixed item for now on the historical men’s storefront. The model changed only 73 of 64,214 held-out picks. The experiment showed the model's pick on two of those occasions and the fixed pick on nine. All eleven displays went unclicked.
+**I would keep the popular item on the men’s storefront.** The model changed 73 of 64,214 picks. On those 73 displays, ZOZO showed the model’s pick twice and the popular pick nine times. None of those eleven displays got a click. There’s too little evidence to switch.
 
-[Open the offline explorer](https://github.com/MarinJursic/driver-effect-explorer/releases/download/v1.0.0/explorer.html) · [Read the retail case study](CASE_STUDY.md) · [Read the ML and math study](POLICY_LEARNING.md)
+[![A browsing input moves a different item into first place. The folded chart opens to show each item’s change in rank.](docs/showcase.webp)](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.1.0/showcase.mp4)
 
-![Decision and uncertainty intervals in the explorer](docs/dashboard.jpg)
+[Download the interactive explorer](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.1.0/explorer.html) · [Watch the 10-second recording](docs/showcase.mp4)
 
-## What the experiments found
+## What the experiment showed
 
-| Question | Measured result |
-|---|---|
-| Did the first finding travel? | Across three storefronts, 394,370 held-out first-slot impressions were evaluated. On the general storefront, every one of the model's 199,603 disagreements with the fixed rule occurred with all browsing scores at zero. The model had learned a different default. |
-| Does direct policy learning help? | A regularized policy learned a distribution over items for each history group. On 1,125,891 previously unused women's Thompson-sampling impressions, its estimated gain over a separately tuned pooled policy was **−0.003 clicks per 1,000** (95% block interval **−0.031 to +0.019**). Its effective sample size was 6,940. |
-| Can the estimator recover a deployed reference? | The estimated uniform policy rate from separate men's traffic was 5.27 clicks per 1,000. ZOZO observed 5.50 on uniform traffic. The estimated gap was −0.23 (95% interval −1.35 to +0.91). |
+ZOZOTOWN randomly displayed items in November 2019. I used the leftmost recommendation slot and held out the last three days. These are estimated clicks per 1,000 displays on the men’s storefront.
 
-ZOZO ran the original experiment. All personalized-policy results here are offline estimates. The data cover a single merchant and week, with clicks as the outcome. [Original paper](https://arxiv.org/abs/2008.07146) · [Publisher's data release](https://research.zozo.com/data.html)
+| How the item was picked | Clicks per 1,000 | 95% interval |
+|---|---:|---:|
+| Pick an item at random | 5.50 | 4.35 to 6.59 |
+| Always show item 23 (highest training click rate) | 6.88 | 2.00 to 12.31 |
+| Score all 34 items using the shopper’s browsing history | 6.88 | 2.00 to 12.31 |
 
-## Inspect the evidence
+The estimated difference was **0.00 extra clicks per 1,000**. All 13 matched clicks came from displays where the rules agreed. Adjusting for how often each item appeared gave **+0.033** extra clicks per 1,000, with a 95% interval from **−0.004 to +0.100**.
 
-| If you want to inspect… | Start here |
-|---|---|
-| The business decision and a prospective trial | [Three-page case study](docs/case-study.pdf) · [Trial design and worthwhile-gain calculation](TRIAL_DESIGN.md) |
-| The original primary result and its frozen analysis | [Primary study and data provenance](PRIMARY_STUDY.md) · [Protocol](PROTOCOL.md) · [Aggregate data](dashboard/data/results.json) |
-| Why bootstrap uncertainty can collapse | [Research brief (PDF)](docs/research-brief.pdf) · [Bounds, calibration and storefront replications](RESEARCH.md) |
-| Policy optimization and statistical identification | [Derivation and results](POLICY_LEARNING.md) · [Two-page mathematical brief](docs/policy-learning.pdf) · [Pre-fit protocol](POLICY_PROTOCOL.md) · [Learned tables](dashboard/data/policy-study.json) |
-| The implementation | [Chronological policy learning](explorer/learning.py) · [Paired evaluation](explorer/policy_study.py) · [Mathematical tests](tests/test_policy_study.py) · [Exact CPU scoring benchmark](INFERENCE.md) |
+On the women’s storefront, I tested a separate model that learned a rule for each browsing-history group. Across 1,125,891 held-out displays from a different logging policy, its estimated gain over one shared rule was **−0.003 clicks per 1,000** (95% interval **−0.031 to +0.019**). Both a small gain and a small loss fit the data. [Policy-learning study](POLICY_LEARNING.md)
 
-## Run it
+## How it works
 
-Open the downloadable HTML from the release for an offline dashboard with no installation. From a checkout, Python 3 and Make are sufficient to serve the committed aggregate results.
-
-```sh
-make serve
+```text
+Randomized displays with a recorded chance of showing each item
+  |
+  +-- Nov 24–26  Train a fixed rule and a browsing model
+  +-- Nov 27     Choose the model settings
+  +-- Nov 28–30  Compare both picks on the same held-out displays
+                    |
+                    +-- Recorded chance + observed click -> estimated clicks
+                    +-- Fitted model + browsing history  -> ranked items
 ```
 
-Open [localhost:8000](http://localhost:8000). The server exposes only the dashboard directory. Select a campaign, inspect disagreement support, compare estimators or enter the minimum worthwhile gain for a prospective trial.
+In **Driver and Effect Explorer**, each strand is one anonymous item. Choose a browsing history to change the ranking, then unfold the chart to follow the new first pick. The examples show model predictions. The table above measures the decision across all held-out displays.
 
-For reproduction, use Python 3.9–3.12 with venv, Make and curl. Full verification additionally requires Node 20+, npm and Chrome. Set `CHROME_PATH` to an installed Chromium executable if needed. The first full run downloads about 5.5 GB of checksum-pinned inputs to ignored `.data/`. Raw logs stay outside the browser and Git. NumPy 1.26.4 is the sole Python runtime dependency.
+## Run locally
 
-| Command | What it does |
-|---|---|
-| `make test` | Tests the estimators, numerical derivatives, exact optimum, chronology and published outputs without downloading raw data. |
-| `make learn` | Refits the direct policy learner and evaluates it on the three random logs and the separate women's log. |
-| `make verify-all` | Recomputes both studies and replications, checks the offline bundle, tests desktop/mobile interactions and independently recounts all 394,370 original policy choices. |
-| `make benchmark` | Repeats the hardware-dependent inference timing; checks every recommendation against dense scoring. |
-| `make release` | Packages the committed source, offline explorer, briefs, aggregate export and SHA-256 manifest in ignored `.release/`. |
+Run `make serve` and open [localhost:8000](http://localhost:8000). Python 3 and Make are enough to explore the results. The downloadable HTML also opens offline.
 
-Pull requests and main-branch pushes run the tests and browser checks. Version tags also run full data verification. The Actions workflow permits a manual full run. For a release, save a draft with the tag matching `VERSION` and target `main`, then run [Prepare release downloads](.github/workflows/release.yml) on that commit. It verifies checksums and attaches the files to the draft. See the [release history](CHANGELOG.md) for what v1.0.0 contains.
+Run `make verify-all` to refit the models and check the interface. It needs Python 3.9–3.12, NumPy (installed by Make), Node 20+, npm, Chrome, curl and about 5.5 GB for the original inputs. [Full study and reproduction details](PRIMARY_STUDY.md) · [Release v1.1.0](https://github.com/MarinJursic/personalized-vs-popular/releases/tag/v1.1.0)
 
-## Attribution and reuse
+## Sources
 
-Marin Jursic developed this independent study with OpenAI Codex assistance in implementation, analysis, testing and writing. Original software code is licensed under MIT. The underlying ZOZO Research Open Bandit Dataset v1.0 is CC BY 4.0. The study filters position and dates, fits policies and publishes aggregates. [Code license](LICENSE) · [Data and third-party notices](NOTICE.md) · [Pinned release](https://huggingface.co/datasets/zozonext/open-bandit/tree/90a1283aecd19026caf15a0840af1176a41f6a76)
+ZOZO Research ran the original experiment. I used the Open Bandit Dataset under CC BY 4.0 and worked with OpenAI Codex on the implementation, tests, analysis and writing. The outcome was a click on one slot at one retailer.
+
+- [ZOZO Research’s dataset description](https://research.zozo.com/data.html)
+- [Saito et al., *Open Bandit Dataset and Pipeline*](https://arxiv.org/abs/2008.07146)
+- [Dudík et al., *Doubly Robust Policy Evaluation and Learning*](https://arxiv.org/abs/1103.4601)
+- [Code license](LICENSE) · [Data attribution](NOTICE.md)

@@ -42,6 +42,42 @@ import { chromium } from "playwright-core";
   let browser;
   const number = (x) => x.toLocaleString("en-US");
   const dec = (x, places) => x.toFixed(places).replace("-", "−");
+  async function checkRanking(page) {
+    await page.locator("#winner").filter({hasText:"27"}).waitFor();
+    assert.equal(await page.locator("#popular").textContent(), String(data.global_item));
+    const k = data.source.catalog_size;
+    const b = data.models.browsing.coefficients;
+    for (const [id,score] of [["none",0],["2",2],["6",1],["27",1]]) {
+      const button = page.locator('[data-item="' + id + '"]');
+      await button.click();
+      const scores = Array.from({length:k}, (_,a) => b[0] + b[1+a]
+        + (score ? b[k+2+a] : 0) + b[k+1] * Math.log1p(a === Number(id) ? score : 0));
+      const expected = scores.indexOf(Math.max(...scores));
+      assert.equal(await page.locator("#winner").textContent(), String(expected).padStart(2,"0"));
+      assert.equal(await button.getAttribute("aria-pressed"), "true");
+    }
+    const before = await page.locator("#ranks").screenshot();
+    await page.getByRole("button",{name:"Unfold chart"}).click();
+    assert.equal(await page.locator("#unfold").getAttribute("aria-pressed"), "true");
+    assert.ok(!(await page.locator("#ranks").screenshot()).equals(before), "Unfolding changes the actual drawing");
+    await page.getByRole("button",{name:"Fold chart"}).click();
+    await page.getByRole("button",{name:"Hide labels"}).click();
+    assert.equal(await page.getByRole("heading",{level:1}).isVisible(), false);
+    await page.keyboard.press("Escape");
+    assert.equal(await page.getByRole("heading",{level:1}).isVisible(), true);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+    await page.getByRole("button",{name:"Study results"}).click();
+    assert.ok((await page.locator("#decision-copy").innerText()).includes("64,214"));
+    for (const [i,key] of ["uniform","global","browsing"].entries()) {
+      const row = await page.locator("#rates tr").nth(i).innerText();
+      assert.ok(row.includes(data.policies[key].ips.toFixed(2)));
+      assert.ok(row.includes(data.policies[key].ips_ci.map(x=>x.toFixed(2)).join("–")));
+    }
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator("dialog").isVisible(), false);
+    await page.getByRole("button",{name:"Study results"}).click();
+    await page.getByRole("link",{name:/Explore all estimates/}).click();
+  }
   try {
     browser = await chromium.launch(
       process.env.CHROME_PATH
@@ -64,6 +100,7 @@ import { chromium } from "playwright-core";
       page.on("pageerror", (e) => errors.push(e.message));
       page.on("request", (r) => resources.add(r.url()));
       await page.goto(url);
+      await checkRanking(page);
       await page.locator("#report").waitFor();
       assert.equal(
         await page.locator("#decision-title").textContent(),
@@ -232,6 +269,7 @@ import { chromium } from "playwright-core";
     }
     const offline = await browser.newContext({
       offline: true,
+      reducedMotion: "reduce",
       viewport: { width: 390, height: 844 },
     });
     const standalone = await offline.newPage();
@@ -239,6 +277,7 @@ import { chromium } from "playwright-core";
     standalone.on("request", (r) => requested.push(r.url()));
     const file = pathToFileURL(resolve(root, "../docs/explorer.html")).href;
     await standalone.goto(file);
+    await checkRanking(standalone);
     await standalone.locator("#report").waitFor();
     assert.equal(
       await standalone.locator("#test-n").innerText(),
@@ -267,7 +306,7 @@ import { chromium } from "playwright-core";
       JSON.parse(await readFile(await exported.path(), "utf8")),
       data,
     );
-    assert.ok(requested.every((u) => u === file || u.startsWith("data:")));
+    assert.ok(requested.every((u) => u === file || u.startsWith("data:") || u.startsWith("blob:")));
     console.log(
       "Passed offline file: chart, signal drilldown, JSON export and network isolation",
     );

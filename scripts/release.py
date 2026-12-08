@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = {
     "explorer.html": "docs/explorer.html",
+    "showcase.mp4": "docs/showcase.mp4",
     "case-study.pdf": "docs/case-study.pdf",
     "research-brief.pdf": "docs/research-brief.pdf",
     "policy-learning.pdf": "docs/policy-learning.pdf",
@@ -39,7 +40,7 @@ def build(output):
             "version": version,
             "commit": sha,
             "tree": git("rev-parse", sha + "^{tree}").decode().strip(),
-            "source": "https://github.com/MarinJursic/driver-effect-explorer",
+            "source": "https://github.com/MarinJursic/personalized-vs-popular",
             "verify": "make verify-all",
             "code_license": "MIT",
             "dataset_license": "CC-BY-4.0",

@@ -20,3 +20,22 @@ class ReleaseMetadata(unittest.TestCase):
         self.assertEqual(package["license"], "MIT")
         self.assertIn("Permission is hereby granted", (ROOT / "LICENSE").read_text())
         self.assertIn("creativecommons.org/licenses/by/4.0", (ROOT / "NOTICE.md").read_text())
+
+    def test_readme_reports_measured_rates_and_points_to_recording(self):
+        docs = (ROOT / "README.md").read_text()
+        result = json.loads((ROOT / "dashboard/data/results.json").read_text())
+        for name in ("uniform", "global", "browsing"):
+            row = result["policies"][name]
+            lo, hi = row["ips_ci"]
+            self.assertIn(f'| {row["ips"]:.2f} | {lo:.2f} to {hi:.2f} |', docs)
+        support = result["comparisons"]["global"]
+        self.assertIn(f'{support["impressions"]} of {result["splits"]["test"]["n"]:,}', docs)
+        separate = json.loads((ROOT / "dashboard/data/policy-study.json").read_text())
+        cohort = separate["separate_women"]["evaluation"]
+        self.assertIn(f'{cohort["n"]:,}', docs)
+        gain = cohort["contextual_minus"]["pooled"]["dr"]["difference"]
+        self.assertIn(f'{gain:.3f}'.replace("-", "−") + " clicks per 1,000", docs)
+        self.assertIn("(docs/showcase.webp)", docs)
+        self.assertIn("(docs/showcase.mp4)", docs)
+        self.assertRegex((ROOT / "docs/showcase.webp").read_bytes()[:16], b"^RIFF....WEBP")
+        self.assertIn(b"ftyp", (ROOT / "docs/showcase.mp4").read_bytes()[:16])
