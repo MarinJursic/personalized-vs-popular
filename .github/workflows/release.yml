@@ -1,6 +1,7 @@
 name: Prepare release downloads
 on: workflow_dispatch
 
+concurrency: prepare-release-downloads
 permissions: {}
 
 jobs:
@@ -35,8 +36,11 @@ jobs:
             digest="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
             existing=$(jq -r --arg name "$name" '.[] | select(.name == $name) | .digest' <<<"$assets")
             if [[ -n "$existing" ]]; then
-              test "$existing" = "$digest"
-              continue
+              if [[ "$existing" = "$digest" ]]; then continue; fi
+              # Only refresh our own generated files while the release is a draft.
+              asset_id=$(jq -er --arg name "$name" '.[] | select(.name == $name and .uploader.login == "github-actions[bot]") | .id' <<<"$assets")
+              test "$(gh api "$repo/releases/$release_id" --jq .draft)" = true
+              gh api -X DELETE "$repo/releases/assets/$asset_id"
             fi
             response=$(curl --fail-with-body --silent --show-error \
               -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/octet-stream" \

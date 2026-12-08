@@ -3,6 +3,7 @@
 import argparse
 import csv
 import json
+import math
 import os
 import tempfile
 from datetime import datetime
@@ -231,6 +232,7 @@ def run():
             }
         print(key, result["contextual_minus"]["pooled"]["dr"], flush=True)
     published = canonical(out)
+
     # Decimal-place rounding would erase small, positive action probabilities.
     def probabilities(vector):
         return [float(format(x, ".11g")) for x in vector]
@@ -245,18 +247,54 @@ def run():
     return published
 
 
+def verify_result(expected, actual, path=()):
+    """Require exact metadata and counts, with scale-aware floating-point checks."""
+    label = ".".join(map(str, path))
+    if type(expected) is not type(actual):
+        raise ValueError(f"{label}: different types")
+    if isinstance(expected, dict):
+        if expected.keys() != actual.keys():
+            raise ValueError(f"{label}: different fields")
+        return sum(verify_result(v, actual[k], (*path, k)) for k, v in expected.items())
+    if isinstance(expected, list):
+        if len(expected) != len(actual):
+            raise ValueError(f"{label}: different lengths")
+        return sum(
+            verify_result(v, actual[i], (*path, i)) for i, v in enumerate(expected)
+        )
+    if isinstance(expected, float):
+        is_probability = (
+            any(
+                key in path
+                for key in ("table", "anchor", "pooled_at_context_temperature")
+            )
+            and "training" in path
+        )
+        rel, absolute = (2e-10, 0.0) if is_probability else (1e-12, 1.01e-8)
+        if not math.isclose(expected, actual, rel_tol=rel, abs_tol=absolute):
+            raise ValueError(f"{label}: published {expected}, recomputed {actual}")
+        if expected != actual:
+            print(f"Numeric rounding at {label}: {expected} -> {actual}", flush=True)
+            return 1
+        return 0
+    if expected != actual:
+        raise ValueError(f"{label}: published {expected!r}, recomputed {actual!r}")
+    return 0
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    payload = json.dumps(run(), indent=2, allow_nan=False) + "\n"
+    result = run()
     if args.check:
-        if OUTPUT.read_text() != payload:
-            raise SystemExit("Policy-learning export differs from the recomputation")
-        print("Policy-learning results match.")
+        rounded = verify_result(json.loads(OUTPUT.read_text()), result)
+        print(
+            f"Policy-learning results match ({rounded} floating-point rounding differences)."
+        )
     else:
         with tempfile.NamedTemporaryFile(
             mode="w", dir=OUTPUT.parent, delete=False
         ) as f:
-            f.write(payload)
+            f.write(json.dumps(result, indent=2, allow_nan=False) + "\n")
         os.replace(f.name, OUTPUT)

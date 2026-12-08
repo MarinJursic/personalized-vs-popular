@@ -13,7 +13,7 @@ from explorer.learning import (
     select_table,
 )
 from explorer.models import ClickModel
-from explorer.policy_study import OUTPUT, aggregate
+from explorer.policy_study import OUTPUT, aggregate, verify_result
 from explorer.score_calibration import calibration
 
 
@@ -129,6 +129,19 @@ class DirectPolicyLearning(unittest.TestCase):
                 self.assertAlmostEqual(row["analytic_bias"], 0)
             else:
                 self.assertGreater(abs(row["analytic_bias"]), 0.01)
+
+    def test_reproduction_tolerance_preserves_support_and_counts(self):
+        tiny = {"training": {"contextual": {"table": [[1e-13, 1.0]]}}, "n": 123}
+        self.assertEqual(verify_result(tiny, tiny), 0)
+        with self.assertRaisesRegex(ValueError, "table"):
+            verify_result(
+                tiny, {"training": {"contextual": {"table": [[0.0, 1.0]]}}, "n": 123}
+            )
+        with self.assertRaisesRegex(ValueError, "n"):
+            verify_result(tiny, dict(tiny, n=124))
+        self.assertEqual(verify_result(30000.00000001, 30000.00000002, ("ess",)), 1)
+        with self.assertRaisesRegex(ValueError, "dr"):
+            verify_result(1.0, 1.0001, ("dr",))
 
     def test_versioned_tables_and_logger(self):
         d = json.loads(OUTPUT.read_text())
