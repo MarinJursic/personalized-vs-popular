@@ -68,6 +68,12 @@ import { chromium } from "playwright-core";
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
     await page.getByRole("button",{name:"Study results"}).click();
     assert.ok((await page.locator("#decision-copy").innerText()).includes("64,214"));
+    const support = data.comparisons.global;
+    assert.equal(await page.locator("#support-grid i").count(), support.impressions);
+    assert.equal(await page.locator("#support-grid .model").count(), support.first_matches);
+    assert.equal(await page.locator("#support-grid .fixed").count(), support.second_matches);
+    assert.equal(await page.locator("#support-grid .other").count(),
+      support.impressions - support.first_matches - support.second_matches);
     for (const [i,key] of ["uniform","global","browsing"].entries()) {
       const row = await page.locator("#rates tr").nth(i).innerText();
       assert.ok(row.includes(data.policies[key].ips.toFixed(2)));

@@ -255,6 +255,21 @@ async function start() {
     " picks. On those changes, the experiment showed either chosen item only " +
     (deltas.first_matches + deltas.second_matches) +
     " times. None received a click.";
+  // One mark per disagreement, grouped by the item actually displayed.
+  const groups = [
+    ["model", deltas.first_matches],
+    ["fixed", deltas.second_matches],
+    ["other", deltas.impressions - deltas.first_matches - deltas.second_matches],
+  ];
+  for (const [kind, size] of groups) {
+    for (let i = 0; i < size; i++) {
+      const dot = document.createElement("i");
+      dot.className = kind;
+      element("support-grid").append(dot);
+    }
+  }
+  element("support-caption").textContent =
+    `Each dot is one changed pick. The store showed the model’s item ${groups[0][1]} times (rust), the popular item ${groups[1][1]} times (dark), and another item ${groups[2][1]} times (gray).`;
   for (const [key, label] of [
     ["uniform", "Random"],
     ["global", "Popular"],

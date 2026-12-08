@@ -1,4 +1,5 @@
 """Check the version people cite, download and install."""
+import ast
 import json
 import unittest
 from pathlib import Path
@@ -39,4 +40,11 @@ class ReleaseMetadata(unittest.TestCase):
         version = (ROOT / "VERSION").read_text().strip()
         self.assertIn(f"/releases/download/v{version}/showcase.mp4)", docs)
         self.assertRegex((ROOT / "docs/showcase.webp").read_bytes()[:16], b"^RIFF....WEBP")
-        self.assertIn(b"ftyp", (ROOT / "docs/showcase.mp4").read_bytes()[:16])
+        movie = (ROOT / "docs/showcase.mp4").read_bytes()
+        self.assertIn(b"ftyp", movie[:16])
+        for track in (b"vide", b"soun", b"tx3g"):
+            self.assertIn(track, movie, f"Missing video, narration or optional captions: {track!r}")
+        tree = ast.parse((ROOT / "scripts/narrate.py").read_text())
+        shots = next(ast.literal_eval(stmt.value) for stmt in tree.body
+                     if isinstance(stmt, ast.Assign) and stmt.targets[0].id == "SHOTS")
+        self.assertIn(" ".join(line for _, line in shots), docs)

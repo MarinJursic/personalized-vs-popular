@@ -1,12 +1,21 @@
 # Personalized vs. popular
 
-Would showing a shopper an item based on their browsing history get more clicks than showing everyone the same popular item?
+A clothing store has room to recommend one item. Should everyone see the same popular item, or should the store choose one based on what each shopper browsed?
 
-**I would keep the popular item on the men’s storefront.** The model changed 73 of 64,214 picks. On those 73 displays, ZOZO showed the model’s pick twice and the popular pick nine times. None of those eleven displays got a click. There’s too little evidence to switch.
+I trained a model to pick from 34 items and checked its choices against clicks from a real ZOZOTOWN experiment. A retailer could use this approach to decide whether a personalized first pick is worth testing with shoppers.
 
-[![A browsing input moves a different item into first place. The folded chart opens to show each item’s change in rank.](docs/showcase.webp)](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.1.0/showcase.mp4)
+**I would keep the popular item on the men’s storefront.** The model changed 73 of 64,214 picks. On those 73 displays, the store showed the model’s pick twice and the popular pick nine times. None of those eleven displays got a click. There’s too little evidence to switch.
 
-[Download the interactive explorer](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.1.0/explorer.html) · [Download the 10-second MP4](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.1.0/showcase.mp4)
+[![Walkthrough of one recommendation. Choosing a shopper who browsed the triangle changes the model’s pick. The dots show how few of the changed picks shoppers actually saw.](docs/showcase.webp)](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.1.1/showcase.mp4)
+
+[Download the 28-second walkthrough with sound](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.1.1/showcase.mp4) · [Try the interactive explorer offline](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.1.1/explorer.html)
+
+<details>
+<summary>Read the narration</summary>
+
+A clothing store has room to recommend one item. With no browsing history, both rules pick the popular item, the circle. Choose a shopper who browsed the triangle. The model moves that item into first place. Would that get more clicks? We checked past visits where the store showed items at random. The two rules disagreed seventy-three times. Only eleven of those displays showed either pick. None got a click. That's too little evidence to switch. Keep the popular item for now.
+
+</details>
 
 ## What the experiment showed
 
@@ -41,7 +50,7 @@ In **Driver and Effect Explorer**, each strand is one anonymous item. Choose a b
 
 Run `make serve` and open [localhost:8000](http://localhost:8000). Python 3 and Make are enough to explore the results. The downloadable HTML also opens offline.
 
-Run `make verify-all` to refit the models and check the interface. It needs Python 3.9–3.12, NumPy (installed by Make), Node 20+, npm, Chrome, curl and about 5.5 GB for the original inputs. [Full study and reproduction details](PRIMARY_STUDY.md) · [Release v1.1.0](https://github.com/MarinJursic/personalized-vs-popular/releases/tag/v1.1.0)
+Run `make verify-all` to refit the models and check the interface. It needs Python 3.9–3.12, NumPy (installed by Make), Node 20+, npm, Chrome, curl and about 5.5 GB for the original inputs. [Full study and reproduction details](PRIMARY_STUDY.md) · [Release v1.1.1](https://github.com/MarinJursic/personalized-vs-popular/releases/tag/v1.1.1)
 
 ## Sources
 

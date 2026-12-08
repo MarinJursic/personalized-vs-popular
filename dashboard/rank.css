@@ -346,6 +346,33 @@ dialog {
   padding: 24px 30px 32px;
   box-shadow: 0 14px 80px #29292026;
 }
+.support {
+  margin: 20px 0;
+}
+#support-grid {
+  display: grid;
+  width: max-content;
+  grid-template-columns: repeat(15, 9px);
+  gap: 7px;
+}
+#support-grid i {
+  height: 9px;
+  border-radius: 50%;
+  background: #d3d4ca;
+}
+#support-grid .model {
+  background: #ad4323;
+}
+#support-grid .fixed {
+  background: transparent;
+  border: 2px solid #30372d;
+}
+.support figcaption {
+  max-width: 46ch;
+  margin-top: 9px;
+  font-size: 12px;
+  line-height: 1.5;
+}
 dialog::backdrop {
   background: #22251e55;
 }
