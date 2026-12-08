@@ -1,0 +1,45 @@
+name: Prepare release downloads
+on: workflow_dispatch
+
+permissions: {}
+
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Build and verify committed downloads
+        run: |
+          make release
+          cd .release
+          sha256sum --check SHA256SUMS.txt
+      - name: Attach downloads to the matching draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v$(cat VERSION)"
+          repo="repos/$GITHUB_REPOSITORY"
+          release_id=$(gh api "$repo/releases" --paginate | jq -ser --arg tag "$tag" \
+            'add | map(select(.tag_name == $tag and .draft and .target_commitish == "main")) | select(length == 1) | .[0].id')
+          test "$(gh api "$repo/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          assets=$(gh api "$repo/releases/$release_id/assets")
+          for file in .release/*; do
+            name=$(basename "$file")
+            digest="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
+            existing=$(jq -r --arg name "$name" '.[] | select(.name == $name) | .digest' <<<"$assets")
+            if [[ -n "$existing" ]]; then
+              test "$existing" = "$digest"
+              continue
+            fi
+            response=$(curl --fail-with-body --silent --show-error \
+              -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/octet-stream" \
+              --data-binary "@$file" "https://uploads.github.com/$repo/releases/$release_id/assets?name=$name")
+            jq -e --arg digest "$digest" '.state == "uploaded" and .digest == $digest' <<<"$response"
+          done

@@ -48,7 +48,7 @@ For reproduction, use Python 3.9–3.12 with venv, Make and curl. Full verificat
 | `make benchmark` | Repeats the hardware-dependent inference timing; checks every recommendation against dense scoring. |
 | `make release` | Packages the committed source, offline explorer, briefs, aggregate export and SHA-256 manifest in ignored `.release/`. |
 
-Pull requests and main-branch pushes run the tests and browser checks. Version tags also run full data verification. The Actions workflow permits a manual full run. See the [release history](CHANGELOG.md) for what v1.0.0 contains.
+Pull requests and main-branch pushes run the tests and browser checks. Version tags also run full data verification. The Actions workflow permits a manual full run. For a release, save a draft with the tag matching `VERSION` and target `main`, then run [Prepare release downloads](.github/workflows/release.yml) on that commit. It verifies checksums and attaches the files to the draft. See the [release history](CHANGELOG.md) for what v1.0.0 contains.
 
 ## Attribution and reuse
 
