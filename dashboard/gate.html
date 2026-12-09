@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en" data-type="software">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
+    <meta
+      name="description"
+      content="Decide whether to test or switch the first recommendation in your store."
+    />
+    <title>Recommendation trial gate · Driver and Effect Explorer</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="gate.css" />
+    <script src="gate-core.js" defer></script>
+    <script src="gate.js" defer></script>
+  </head>
+  <body>
+    <header class="wrap mast">
+      <a class="skip" href="#top">Skip to decision tool</a>
+      <a id="explorer-link" href="index.html">Driver and Effect Explorer</a>
+      <a
+        href="https://github.com/MarinJursic/personalized-vs-popular/blob/main/ROLLOUT_GATE.md"
+        >Method ↗</a
+      >
+    </header>
+    <main class="wrap" id="top" data-enter>
+      <h1>Is personalization worth testing?</h1>
+      <p class="lead">
+        Decide whether to keep the current recommendation, run a test, or switch
+        after a completed test.
+      </p>
+      <div class="modes" aria-label="Decision step" role="group">
+        <button
+          id="mode-plan"
+          type="button"
+          aria-pressed="true"
+          aria-controls="plan"
+        >
+          Plan a test
+        </button>
+        <button
+          id="mode-read"
+          type="button"
+          aria-pressed="false"
+          aria-controls="read"
+        >
+          Read test results
+        </button>
+      </div>
+      <div class="workbench">
+        <section class="decision" aria-labelledby="verdict">
+          <div id="report" aria-live="polite" aria-atomic="true">
+            <p class="overline" id="context"></p>
+            <h2 id="verdict">Keep the current item.</h2>
+            <p id="reason"></p>
+            <dl id="numbers" class="numbers"></dl>
+          </div>
+          <p id="next" class="next"></p>
+        </section>
+        <form id="plan" aria-labelledby="plan-title">
+          <h2 id="plan-title">Traffic and goals</h2>
+          <label for="preset">Traffic source</label>
+          <select id="preset">
+            <option value="men">ZOZOTOWN men’s storefront</option>
+            <option value="women">ZOZOTOWN women’s storefront</option>
+            <option value="all">ZOZOTOWN general storefront</option>
+            <option value="custom">My store</option>
+          </select>
+          <p class="hint" id="source"></p>
+          <details id="import-pairs" hidden>
+            <summary>Calculate reach from paired picks</summary>
+            <p class="hint">
+              Use a CSV with columns <code>current_item,proposed_item</code>.
+              Include one row per eligible shopper and omit shopper IDs. The
+              file stays in this browser.
+            </p>
+            <label for="pair-file">Paired recommendations CSV</label>
+            <input id="pair-file" type="file" accept=".csv,text/csv" />
+          </details>
+          <label for="reach">Shoppers who would see a different item (%)</label>
+          <input
+            id="reach"
+            type="number"
+            step="any"
+            min="0"
+            max="100"
+            required
+          />
+          <div class="pair">
+            <div>
+              <label for="baseline">Current click rate (%)</label
+              ><input
+                id="baseline"
+                type="number"
+                step="any"
+                min="0"
+                max="100"
+                value="1"
+                required
+              />
+            </div>
+            <div>
+              <label for="candidate">Expected new click rate (%)</label
+              ><input
+                id="candidate"
+                type="number"
+                step="any"
+                min="0"
+                max="100"
+                value="3"
+                required
+              />
+            </div>
+          </div>
+          <p class="hint">
+            Assume these rates only for shoppers who would see a different item.
+          </p>
+          <div class="pair">
+            <div>
+              <label for="plan-target"
+                >Worthwhile extra clicks per 1,000 shoppers</label
+              ><input
+                id="plan-target"
+                type="number"
+                step="any"
+                min="0"
+                value="0.1"
+                required
+              />
+            </div>
+            <div>
+              <label for="budget">Available shoppers</label
+              ><input
+                id="budget"
+                type="number"
+                min="1"
+                max="1000000000"
+                value="1000000"
+                required
+              />
+            </div>
+          </div>
+          <button class="primary" type="submit">Check the plan</button>
+        </form>
+        <form id="read" aria-labelledby="read-title" hidden>
+          <h2 id="read-title">Completed A/B test</h2>
+          <p class="hint">
+            Use the first eligible display per shopper. Count every assigned
+            shopper in their original group. Include shoppers where the rules
+            agreed in the total.
+          </p>
+          <button class="example" id="sample" type="button">
+            Load an example with made-up counts
+          </button>
+          <p class="hint" id="example-note" hidden>
+            Example counts. Replace all values with your own test results.
+          </p>
+          <label for="total">Total eligible shoppers</label>
+          <input id="total" type="number" min="1" max="1000000000" required />
+          <table class="counts">
+            <thead>
+              <tr>
+                <th scope="col">Assigned group</th>
+                <th scope="col">Shoppers</th>
+                <th scope="col">Clicks</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Current</th>
+                <td>
+                  <input
+                    id="control"
+                    aria-label="Current group shoppers"
+                    type="number"
+                    min="1"
+                    max="1000000000"
+                    required
+                  />
+                </td>
+                <td>
+                  <input
+                    id="control-clicks"
+                    aria-label="Current group clicks"
+                    type="number"
+                    min="0"
+                    max="1000000000"
+                    required
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Personalized</th>
+                <td>
+                  <input
+                    id="treatment"
+                    aria-label="Personalized group shoppers"
+                    type="number"
+                    min="1"
+                    max="1000000000"
+                    required
+                  />
+                </td>
+                <td>
+                  <input
+                    id="treatment-clicks"
+                    aria-label="Personalized group clicks"
+                    type="number"
+                    min="0"
+                    max="1000000000"
+                    required
+                  />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="pair">
+            <div>
+              <label for="read-target">Predeclared extra clicks per 1,000</label
+              ><input
+                id="read-target"
+                type="number"
+                step="any"
+                min="0"
+                required
+              />
+            </div>
+            <div>
+              <label for="per-arm">Predeclared minimum per group</label
+              ><input
+                id="per-arm"
+                type="number"
+                min="1"
+                max="1000000000"
+                required
+              />
+            </div>
+          </div>
+          <label class="check" for="completed"
+            ><input id="completed" type="checkbox" /> The planned test ended,
+            and delivery and store guardrails passed.</label
+          >
+          <button class="primary" type="submit">Check the result</button>
+        </form>
+      </div>
+      <footer>
+        <span>First recommendation slot · Clicks</span
+        ><a href="https://research.zozo.com/data.html"
+          >Historical data from ZOZO Research ↗</a
+        >
+      </footer>
+    </main>
+    <noscript
+      >Enable JavaScript to calculate a decision. The methodology is linked
+      above.</noscript
+    >
+  </body>
+</html>

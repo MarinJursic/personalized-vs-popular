@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.2.0 · December 9, 2026
+
+Adds an offline recommendation trial gate with local import of paired picks, a traffic and power check, and a readout that turns completed A/B results into a rollout decision. The ZOZOTOWN examples use measured disagreement rates. The planned click rates and the validation simulation use stated assumptions.
+
 ## v1.1.2 · December 8, 2026
 
 The README film now follows a shopper who opens an orange backpack. Two illustrated recommendations show what changes when the store uses browsing history. The last scene explains why the historical clicks give too little evidence to switch.

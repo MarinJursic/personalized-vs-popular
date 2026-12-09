@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = {
     "explorer.html": "docs/explorer.html",
+    "trial-gate.html": "docs/trial-gate.html",
     "showcase.mp4": "docs/showcase.mp4",
     "case-study.pdf": "docs/case-study.pdf",
     "research-brief.pdf": "docs/research-brief.pdf",

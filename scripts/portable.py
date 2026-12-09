@@ -39,20 +39,38 @@ def build():
     data = json.loads((APP / "data/results.json").read_text())
     evidence = base64.b64encode(evidence_page().encode()).decode("ascii")
     inside = json.dumps(data, ensure_ascii=True).replace("<", r"\u003c")
-    return (template.replace('<link rel="stylesheet" href="rank.css">', f"<style>{css}</style>")
+    trial_url = "https://github.com/MarinJursic/personalized-vs-popular/releases/latest/download/trial-gate.html"
+    return (template.replace('href="gate.html"', f'href="{trial_url}"')
+            .replace('<link rel="stylesheet" href="rank.css">', f"<style>{css}</style>")
             .replace('  <script src="rank.js" defer></script>\n', "")
             .replace("</body>", f'<script type="application/json" id="rank-data">{inside}</script>\n'
                      f'<script type="text/plain" id="offline-evidence">{evidence}</script>\n'
                      f'<script>{script}</script>\n</body>'))
 
 
+def gate_page():
+    template = (APP / "gate.html").read_text()
+    campaigns = json.loads((APP / "data/replications.json").read_text())["campaigns"]
+    reach = {key: [row["comparisons"]["global"]["impressions"], row["splits"]["test"]["n"]]
+             for key, row in campaigns.items()}
+    for name in ("gate-core", "gate"):
+        template = template.replace(f'  <script src="{name}.js" defer></script>\n', "")
+    template = template.replace('<link rel="stylesheet" href="gate.css">',
+                                f'<style>{(APP / "gate.css").read_text()}</style>')
+    scripts = "\n".join(f'<script>{(APP / (name + ".js")).read_text()}</script>'
+                        for name in ("gate-core", "gate"))
+    return template.replace("</body>", f'<script type="application/json" id="gate-data">'
+                            f'{json.dumps(reach)}</script>\n{scripts}\n</body>')
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    rendered = build().encode("utf-8")
-    if args.check:
-        if OUTPUT.read_bytes() != rendered:
-            raise SystemExit("Portable dashboard differs. Rebuild with make portable.")
-    else:
-        OUTPUT.write_bytes(rendered)
+    for output, page in [(OUTPUT, build()), (OUTPUT.with_name("trial-gate.html"), gate_page())]:
+        rendered = page.encode("utf-8")
+        if args.check:
+            if output.read_bytes() != rendered:
+                raise SystemExit(f"{output.name} differs. Rebuild with make portable.")
+        else:
+            output.write_bytes(rendered)

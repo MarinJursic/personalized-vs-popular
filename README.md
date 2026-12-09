@@ -2,11 +2,21 @@
 
 A clothing store has room to recommend one item. Should everyone see the same popular item, or should the store choose one based on what each shopper browsed?
 
+## Use it to decide what to ship
+
+The **Recommendation Trial Gate** checks whether a proposed change is worth testing with the traffic you have. Start with one of three real ZOZOTOWN examples or import pairs of picks from your own store. After a randomized test, enter the assigned shoppers and clicks to get a decision on whether the improvement is large enough to switch.
+
+[Download the trial gate and open it in your browser](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.2.0/trial-gate.html) · [See the measured examples and the math](ROLLOUT_GATE.md)
+
+For example, the two rules disagreed on 73 of 64,214 historical men’s displays. If the new rule raised clicks from 1% to 3% on those disagreements, the store would gain about **0.023 clicks per 1,000 overall**. At a hypothetical target of **0.1 per 1,000**, the tool says to keep the current item. Both click rates and the target are planning inputs.
+
+## See the shopping example
+
 Imagine you just looked at an orange backpack. One rule still recommends the popular blue shirt to everyone. The other uses your browsing history and recommends the backpack to you.
 
-[![A shopper opens an orange backpack. The everyone-gets-the-same-item rule recommends a blue shirt. The browsing rule recommends the backpack.](docs/showcase.webp)](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.1.2/showcase.mp4)
+[![A shopper opens an orange backpack. The everyone-gets-the-same-item rule recommends a blue shirt. The browsing rule recommends the backpack.](docs/showcase.webp)](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.2.0/showcase.mp4)
 
-[Download the 29-second film with sound](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.1.2/showcase.mp4) · [Try the explorer offline](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.1.2/explorer.html)
+[Download the 29-second film with sound](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.2.0/showcase.mp4) · [Try the explorer offline](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.2.0/explorer.html)
 
 The clothes illustrate two anonymous products. To try the same example in the explorer, choose **None**, then **Item 27** under browsing history. The popular pick stays at 23. The personalized pick changes from 23 to 27.
 
@@ -52,9 +62,9 @@ In **Driver and Effect Explorer**, each strand is one anonymous item. Choose a b
 
 ## Run locally
 
-Run `make serve` and open [localhost:8000](http://localhost:8000). Python 3 and Make are enough to explore the results. The downloadable HTML also opens offline.
+Run `make serve` and open [the trial gate](http://localhost:8000/gate.html) or [the recommendation explorer](http://localhost:8000). Python 3 and Make are enough to explore the results. The downloadable HTML also opens offline.
 
-Run `make verify-all` to refit the models and check the interface. It needs Python 3.9–3.12, NumPy (installed by Make), Node 20+, npm, Chrome, curl and about 5.5 GB for the original inputs. [Full study and reproduction details](PRIMARY_STUDY.md) · [Release v1.1.2](https://github.com/MarinJursic/personalized-vs-popular/releases/tag/v1.1.2)
+Run `make verify-all` to refit the models and check the interface. It needs Python 3.9–3.12, NumPy (installed by Make), Node 20+, npm, Chrome, curl and about 5.5 GB for the original inputs. [Full study and reproduction details](PRIMARY_STUDY.md) · [Release v1.2.0](https://github.com/MarinJursic/personalized-vs-popular/releases/tag/v1.2.0)
 
 ## Sources
 

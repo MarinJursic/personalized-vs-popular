@@ -33,6 +33,7 @@ jobs:
       - name: Test estimators and check the versioned dashboard
         run: |
           make test
+          node --test tests/gate.test.cjs
           python scripts/portable.py --check
       - name: Exercise the browser and offline export
         run: make browser
