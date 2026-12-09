@@ -15,10 +15,14 @@ try {
     });
     const external = [];
     page.on("request", (r) => {
-      if (r.url().startsWith("http")) external.push(r.url());
+      if (r.url() !== pageUrl.href) external.push(r.url());
     });
     await page.goto(pageUrl.href);
     const verdict = page.locator("#verdict");
+    const display = await page
+      .locator(".workbench")
+      .evaluate((element) => getComputedStyle(element).display);
+    assert.equal(display, "grid", "the offline gate includes its stylesheet");
     const is = async (message) => {
       await verdict.getByText(message, { exact: true }).waitFor();
     };
@@ -29,13 +33,11 @@ try {
     await page.selectOption("#preset", "custom");
     await is("Enter your store’s traffic.");
     await page.getByText("Calculate reach from paired picks").click();
-    await page
-      .locator("#pair-file")
-      .setInputFiles({
-        name: "shadow.csv",
-        mimeType: "text/csv",
-        buffer: Buffer.from("current_item,proposed_item\n23,23\n23,27\n"),
-      });
+    await page.locator("#pair-file").setInputFiles({
+      name: "shadow.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from("current_item,proposed_item\n23,23\n23,27\n"),
+    });
     await page
       .getByText("1 of 2 imported pairs choose different items.")
       .waitFor();

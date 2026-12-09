@@ -53,10 +53,14 @@ def gate_page():
     campaigns = json.loads((APP / "data/replications.json").read_text())["campaigns"]
     reach = {key: [row["comparisons"]["global"]["impressions"], row["splits"]["test"]["n"]]
              for key, row in campaigns.items()}
-    for name in ("gate-core", "gate"):
-        template = template.replace(f'  <script src="{name}.js" defer></script>\n', "")
-    template = template.replace('<link rel="stylesheet" href="gate.css">',
-                                f'<style>{(APP / "gate.css").read_text()}</style>')
+    replacements = {
+        '<link rel="stylesheet" href="gate.css" />': f'<style>{(APP / "gate.css").read_text()}</style>',
+        **{f'    <script src="{name}.js" defer></script>\n': "" for name in ("gate-core", "gate")},
+    }
+    for old, new in replacements.items():
+        if old not in template:
+            raise ValueError(f"Missing trial gate asset reference {old}")
+        template = template.replace(old, new)
     scripts = "\n".join(f'<script>{(APP / (name + ".js")).read_text()}</script>'
                         for name in ("gate-core", "gate"))
     return template.replace("</body>", f'<script type="application/json" id="gate-data">'
