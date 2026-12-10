@@ -7,5 +7,3 @@ The analysis filters storefront, recommendation position and dates, transforms i
 Development tools and dependencies retain their respective licenses. NumPy performs the numerical calculations. Playwright and Marked support browser verification and PDF production. Matplotlib is optional for regenerating research figures. The dashboard ships without external runtime JavaScript dependencies.
 
 The [software citation](CITATION.cff) identifies this study and the original dataset publication.
-
-The blue shirt and orange backpack in the walkthrough are AI-generated illustrations of anonymous products. The release identifies these items by number. The walkthrough uses a synthesized English voice from [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), via [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx).

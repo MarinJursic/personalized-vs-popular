@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.2.1 · December 10, 2026
+
+Removes the showcase video and animated preview from the README and release package. The written shopping example links directly to the interactive explorer.
+
 ## v1.2.0 · December 9, 2026
 
 Adds an offline recommendation trial gate with local import of paired picks, a traffic and power check, and a readout that turns completed A/B results into a rollout decision. The ZOZOTOWN examples use measured disagreement rates. The planned click rates and the validation simulation use stated assumptions.

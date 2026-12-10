@@ -1,9 +1,9 @@
-cff-version: 1.2.0
+cff-version: 1.2.1
 message: "When referencing this analysis, cite the software and the original Open Bandit Dataset paper."
 title: "Driver and Effect Explorer"
 type: software
-version: "1.2.0"
-date-released: 2026-12-09
+version: "1.2.1"
+date-released: 2026-12-10
 license: MIT
 keywords:
   - contextual bandits

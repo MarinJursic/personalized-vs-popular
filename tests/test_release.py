@@ -1,5 +1,4 @@
 """Check the version people cite, download and install."""
-import ast
 import json
 import unittest
 from pathlib import Path
@@ -22,7 +21,7 @@ class ReleaseMetadata(unittest.TestCase):
         self.assertIn("Permission is hereby granted", (ROOT / "LICENSE").read_text())
         self.assertIn("creativecommons.org/licenses/by/4.0", (ROOT / "NOTICE.md").read_text())
 
-    def test_readme_reports_measured_rates_and_points_to_recording(self):
+    def test_readme_reports_measured_rates_and_links_interactive_tools(self):
         docs = (ROOT / "README.md").read_text()
         result = json.loads((ROOT / "dashboard/data/results.json").read_text())
         for name in ("uniform", "global", "browsing"):
@@ -36,15 +35,6 @@ class ReleaseMetadata(unittest.TestCase):
         self.assertIn(f'{cohort["n"]:,}', docs)
         gain = cohort["contextual_minus"]["pooled"]["dr"]["difference"]
         self.assertIn(f'{gain:.3f}'.replace("-", "−") + " clicks per 1,000", docs)
-        self.assertIn("(docs/showcase.webp)", docs)
         version = (ROOT / "VERSION").read_text().strip()
-        self.assertIn(f"/releases/download/v{version}/showcase.mp4)", docs)
-        self.assertRegex((ROOT / "docs/showcase.webp").read_bytes()[:16], b"^RIFF....WEBP")
-        movie = (ROOT / "docs/showcase.mp4").read_bytes()
-        self.assertIn(b"ftyp", movie[:16])
-        for track in (b"vide", b"soun", b"tx3g"):
-            self.assertIn(track, movie, f"Missing video, narration or optional captions: {track!r}")
-        tree = ast.parse((ROOT / "scripts/narrate.py").read_text())
-        shots = next(ast.literal_eval(stmt.value) for stmt in tree.body
-                     if isinstance(stmt, ast.Assign) and stmt.targets[0].id == "SHOTS")
-        self.assertIn(" ".join(line for _, line in shots), docs)
+        for filename in ("explorer.html", "trial-gate.html"):
+            self.assertIn(f"/releases/download/v{version}/{filename})", docs)
