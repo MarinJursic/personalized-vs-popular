@@ -35,6 +35,12 @@ def evidence_page():
 def build():
     template = (APP / "index.html").read_text()
     css = (APP / "rank.css").read_text()
+    for asset in sorted((APP / "assets").glob("item-*.webp")):
+        path = f"assets/{asset.name}"
+        if path not in css:
+            continue
+        uri = "data:image/webp;base64," + base64.b64encode(asset.read_bytes()).decode("ascii")
+        css = css.replace(path, uri)
     script = (APP / "rank.js").read_text()
     data = json.loads((APP / "data/results.json").read_text())
     evidence = base64.b64encode(evidence_page().encode()).decode("ascii")

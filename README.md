@@ -2,15 +2,15 @@
 
 A clothing store has room to recommend one item. Should everyone see the same popular item, or should the store choose one based on what each shopper browsed? This explorer compares both rules using clicks from a real ZOZOTOWN experiment.
 
-[![The trial gate uses 73 changed picks out of 64,214 historical displays to show why the example gain falls short of its target.](docs/readme-trial-gate.jpg)](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.2.1/trial-gate.html)
+[![Two illustrated product picks in the fullscreen explorer. An ivory jacket stays on the left while the browsing model selects a rust backpack on the right.](docs/readme-explorer.jpg)](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.3.0/explorer.html)
 
-[Download the offline explorer](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.2.1/explorer.html) · [Download the trial gate](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.2.1/trial-gate.html) · [Release v1.2.1](https://github.com/MarinJursic/personalized-vs-popular/releases/tag/v1.2.1)
+[Download the offline explorer](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.3.0/explorer.html) · [Download the trial gate](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.3.0/trial-gate.html) · [Release v1.3.0](https://github.com/MarinJursic/personalized-vs-popular/releases/tag/v1.3.0)
 
 The trial gate asks whether a proposed change is worth testing. Given how rarely the two rules disagreed on the men’s storefront, an assumed increase from 1% to 3% on changed displays would yield about **0.023 extra clicks per 1,000 overall**. At the example target of 0.1, the gate recommends keeping the current item.
 
 ## Try it
 
-Open the downloaded explorer in a browser. Choose **None**, then **Item 27** under browsing history. The popular pick stays at 23. The personalized pick changes from 23 to 27. Think of the two anonymous products as a popular blue shirt and an orange backpack the shopper just viewed. **Study results** opens the measured comparison.
+Open the downloaded explorer in a browser. Choose the backpack, sneaker, or cap along the bottom to change the browsing history. The left pick stays fixed. The right pick follows the model. The slashed circle clears history. Use the top-right controls to show labels or enter fullscreen. Open **Study results** with the info button to see the click estimates and all 34 ranks.
 
 In the trial gate, choose a ZOZOTOWN storefront or import paired picks from your own store. Set a traffic budget and the smallest gain worth pursuing. **Read test results** uses assigned shopper and click counts from a completed A/B test to assess whether the evidence supports switching. [Trial gate guide](ROLLOUT_GATE.md)
 
@@ -40,7 +40,7 @@ Frozen rules --> compare their picks --> count how often the picks differ
 Logged item + recorded display probability + click --> estimate click rates
 ~~~
 
-Each strand in the explorer represents one anonymous item. The example changes the model’s ranking. The held-out display records supply the click estimates. [Full study, equations and results](PRIMARY_STUDY.md) · [Protocol recorded before scoring](PROTOCOL.md)
+The products illustrate anonymous item IDs. The example changes the model’s ranking. The held-out display records supply the click estimates. [Full study, equations and results](PRIMARY_STUDY.md) · [Protocol recorded before scoring](PROTOCOL.md)
 
 ## Run locally
 

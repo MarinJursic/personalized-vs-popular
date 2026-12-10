@@ -17,6 +17,7 @@ import { chromium } from "playwright-core";
     ".js": "text/javascript",
     ".css": "text/css",
     ".json": "application/json",
+    ".webp": "image/webp",
   };
   const server = createServer(async (req, res) => {
     const resource = new URL(req.url, "http://127.0.0.1").pathname;
@@ -43,7 +44,8 @@ import { chromium } from "playwright-core";
   const number = (x) => x.toLocaleString("en-US");
   const dec = (x, places) => x.toFixed(places).replace("-", "−");
   async function checkRanking(page) {
-    await page.locator("#winner").filter({hasText:"27"}).waitFor();
+    await page.getByRole("img", {name:/Personalized recommendation, item 27/}).waitFor();
+    assert.equal(await page.locator(".scene-label").first().isVisible(), false);
     assert.equal(await page.locator("#popular").textContent(), String(data.global_item));
     const k = data.source.catalog_size;
     const b = data.models.browsing.coefficients;
@@ -55,18 +57,34 @@ import { chromium } from "playwright-core";
       const expected = scores.indexOf(Math.max(...scores));
       assert.equal(await page.locator("#winner").textContent(), String(expected).padStart(2,"0"));
       assert.equal(await button.getAttribute("aria-pressed"), "true");
+      assert.equal(await page.locator("#tailored-object .object-picture").getAttribute("data-product"),
+                   String(expected));
+      assert.equal(await page.locator("#popular-frame .object-picture").getAttribute("data-product"),
+                   String(data.global_item));
     }
+    await page.locator('[data-item="27"]').press("ArrowRight");
+    assert.equal(await page.locator('[data-item="2"]').getAttribute("aria-pressed"), "true");
+    await page.locator('[data-item="27"]').click();
+    await page.getByRole("button", {name:"Show labels"}).click();
+    assert.equal(await page.locator(".scene-label").last().isVisible(), true);
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator(".scene-label").last().isVisible(), false);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.deepEqual(await page.locator(".object > .object-picture").evaluateAll(async pictures =>
+      Promise.all(pictures.map(async picture => {
+        const image = new Image();
+        image.src = getComputedStyle(picture).backgroundImage.slice(5, -2);
+        await image.decode();
+        return image.naturalWidth > 100 && image.naturalHeight > 100;
+      }))), [true, true]);
+    await page.getByRole("button",{name:"Study results"}).click();
+    await page.getByText("Inspect all 34 ranks", {exact:true}).click();
     const before = await page.locator("#ranks").screenshot();
     await page.getByRole("button",{name:"Unfold chart"}).click();
     assert.equal(await page.locator("#unfold").getAttribute("aria-pressed"), "true");
     assert.ok(!(await page.locator("#ranks").screenshot()).equals(before), "Unfolding changes the actual drawing");
     await page.getByRole("button",{name:"Fold chart"}).click();
-    await page.getByRole("button",{name:"Hide labels"}).click();
-    assert.equal(await page.getByRole("heading",{level:1}).isVisible(), false);
-    await page.keyboard.press("Escape");
-    assert.equal(await page.getByRole("heading",{level:1}).isVisible(), true);
-    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
-    await page.getByRole("button",{name:"Study results"}).click();
+    await page.getByText("Inspect all 34 ranks", {exact:true}).click();
     assert.ok((await page.locator("#decision-copy").innerText()).includes("64,214"));
     const support = data.comparisons.global;
     assert.equal(await page.locator("#support-grid i").count(), support.impressions);

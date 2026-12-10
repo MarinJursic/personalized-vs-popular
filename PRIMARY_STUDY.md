@@ -14,7 +14,7 @@ The [research report](RESEARCH.md) explains the missing-outcome bounds, an exact
 
 ## Try the explorer
 
-Open [the single-file explorer](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.2.1/explorer.html) in a browser. Select a browsing history and follow the item that moves into first place. “Study results” opens the measured policy comparison. “Explore all estimates” opens the detailed evidence, including storefronts, estimator choices and time blocks. Both views work offline in the downloaded file. For a local server, run `make serve` and open [localhost:8000](http://localhost:8000).
+Open [the single-file explorer](https://github.com/MarinJursic/personalized-vs-popular/releases/download/v1.3.0/explorer.html) in a browser. Select a browsing-history thumbnail and watch the model’s top choice on the right. The image represents an anonymous item ID. The info button opens the measured comparison and the full rank chart. “Explore all estimates” opens the detailed evidence, including storefronts, estimator choices and time blocks. Both views work offline in the downloaded file. For a local server, run `make serve` and open [localhost:8000](http://localhost:8000).
 
 ## Held-out result
 

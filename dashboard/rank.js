@@ -13,6 +13,29 @@ const affinity = new Map([
 const tau = Math.PI * 2;
 const mix = (a, b, t) => a + (b - a) * t;
 const idLabel = (id) => String(id).padStart(2, "0");
+const illustrations = { 23: "jacket", 27: "backpack", 2: "sneaker", 6: "cap" };
+
+function showPick(id, animate) {
+  const frame = element("tailored-frame");
+  frame.setAttribute("aria-label", `Personalized recommendation, item ${id}. Illustrated with a ${illustrations[id]}.`);
+  const object = element("tailored-object");
+  object.querySelector(".leaving")?.remove();
+  const previous = object.firstElementChild;
+  if (Number(previous.dataset.product) === id) return;
+  const image = document.createElement("i");
+  image.className = "object-picture";
+  image.dataset.product = id;
+  if (!animate || quiet.matches) {
+    previous.replaceWith(image);
+    return;
+  }
+  previous.className = "object-picture leaving";
+  previous.addEventListener("animationend", () => previous.remove(), { once: true });
+  previous.addEventListener("animationcancel", () => previous.remove(), { once: true });
+  image.classList.add("entering");
+  object.append(image);
+}
+
 
 // These are the same item offsets, shared log-affinity term and history
 // interactions used by ClickModel.scores. Break exact ties by item ID.
@@ -234,6 +257,7 @@ async function start() {
       b.setAttribute("aria-pressed", String(b === button)),
     );
     element("winner").textContent = idLabel(winner);
+    showPick(winner, true);
     element("live").textContent =
       (id === null ? "No history." : "Browsed item " + id + ".") +
       " Popular pick " +
@@ -245,7 +269,20 @@ async function start() {
     paint(startTime);
   }
   presets.forEach((b) => b.addEventListener("click", () => choose(b)));
+  element("history").addEventListener("keydown", event => {
+    const index = presets.indexOf(event.target);
+    if (index < 0 || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    const step = event.key === "ArrowRight" ? 1 : -1;
+    const target = presets[(index + step + presets.length) % presets.length];
+    target.focus();
+    choose(target);
+  });
+
   element("popular").textContent = idLabel(fixed);
+  const popular = element("popular-frame");
+  popular.querySelector(".object-picture").dataset.product = fixed;
+  popular.setAttribute("aria-label", `Popular recommendation, item ${fixed}. Illustrated with a ${illustrations[fixed]}.`);
   const deltas = data.comparisons.global;
   element("decision-copy").textContent =
     "The model changed " +
@@ -305,19 +342,49 @@ dialog.addEventListener("click", (e) => {
 });
 const focusButton = element("focus");
 function toggleLabels() {
-  const silent = document.body.classList.toggle("silent");
-  const label = silent ? "Show labels" : "Hide labels";
-  focusButton.setAttribute("aria-pressed", String(silent));
-  focusButton.setAttribute("aria-label", label);
-  focusButton.querySelector("span").textContent = label;
+  const labeled = document.body.classList.toggle("labeled");
+  focusButton.setAttribute("aria-pressed", String(labeled));
+  focusButton.title = labeled ? "Hide labels" : "Show labels";
 }
 focusButton.addEventListener("click", toggleLabels);
-document.addEventListener("keydown", (event) => {
-  if (
-    event.key === "Escape" &&
-    document.body.classList.contains("silent") &&
-    !dialog.open
-  )
+
+const fullscreenButton = element("fullscreen");
+if (document.fullscreenEnabled) {
+  fullscreenButton.hidden = false;
+  fullscreenButton.addEventListener("click", async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      element("live").textContent = "The browser kept this page in its current view.";
+    }
+  });
+  document.addEventListener("fullscreenchange", () => {
+    const active = Boolean(document.fullscreenElement);
+    const label = active ? "Exit fullscreen" : "Enter fullscreen";
+    fullscreenButton.setAttribute("aria-label", label);
+    fullscreenButton.setAttribute("aria-pressed", String(active));
+    fullscreenButton.title = label;
+  });
+}
+
+const stage = element("viewer");
+const comparison = stage.querySelector(".comparison");
+const resetCamera = () => {
+  comparison.style.removeProperty("--camera-x");
+  comparison.style.removeProperty("--camera-y");
+};
+stage.addEventListener("pointermove", e => {
+  if (quiet.matches || e.pointerType !== "mouse") return;
+  const { width, height, left, top } = stage.getBoundingClientRect();
+  comparison.style.setProperty("--camera-x", `${18 * ((e.clientX - left) / width - 0.5)}px`);
+  comparison.style.setProperty("--camera-y", `${12 * ((e.clientY - top) / height - 0.5)}px`);
+});
+stage.addEventListener("pointerleave", resetCamera);
+quiet.addEventListener("change", resetCamera);
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !event.defaultPrevented && !dialog.open &&
+      document.body.classList.contains("labeled") && !document.fullscreenElement)
     toggleLabels();
 });
 const evidence = element("offline-evidence");

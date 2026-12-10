@@ -7,3 +7,5 @@ The analysis filters storefront, recommendation position and dates, transforms i
 Development tools and dependencies retain their respective licenses. NumPy performs the numerical calculations. Playwright and Marked support browser verification and PDF production. Matplotlib is optional for regenerating research figures. The dashboard ships without external runtime JavaScript dependencies.
 
 The [software citation](CITATION.cff) identifies this study and the original dataset publication.
+
+The explorer uses four original ImageGen product illustrations as stand-ins for anonymous item IDs. The visual reference for the model-first presentation was [Cortex](https://cortex-next.vercel.app/).

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.3.0 · December 10, 2026
+
+The explorer opens on two illustrated product picks in a fullscreen stage. The browsing-history thumbnails change the fitted model’s pick. The info control opens the study results and the detailed rank chart. The README links a static still to the offline scene.
+
 ## v1.2.1 · December 10, 2026
 
 Removes the showcase video and animated preview from the README and release package. The written shopping example links directly to the interactive explorer.

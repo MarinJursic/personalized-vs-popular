@@ -9,49 +9,42 @@
   <meta name="description" content="Change a browsing history and see which of 34 items a trained recommendation model puts first.">
   <meta property="og:title" content="Personalized vs. popular · Driver and Effect Explorer">
   <meta property="og:description" content="See how browsing history changes the first pick in a historical ZOZOTOWN experiment.">
-  <meta name="theme-color" content="#f7f6f1">
+  <meta name="theme-color" content="#101218">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="rank.css">
   <script src="rank.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#history">Skip to browsing history</a>
-  <main id="viewer">
-  <section class="sheet wrap" aria-labelledby="viewer-title">
-    <header class="mast">
-      <div class="wordmark"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Driver and Effect Explorer</div>
-      <button class="study-link" id="results-button" type="button" aria-haspopup="dialog">Study results <span aria-hidden="true">↗</span></button>
-    </header>
-    <div class="title-row" data-enter>
-      <h1 id="viewer-title">Personalized <em>vs.</em> popular</h1>
-      <p>One recommendation slot. <br>34 items to choose from.</p>
-    </div>
-    <div class="instrument">
-      <div class="field-heading">
-        <div class="pick"><span class="micro">Popular pick</span><strong id="popular">—</strong></div>
-        <div class="pick personal"><span class="micro">Personalized pick</span><strong id="winner">—</strong></div>
+  <main id="viewer" class="stage">
+    <h1 class="sr">Personalized vs. popular</h1>
+    <div class="stage-tools">
+      <button class="tool" id="results-button" type="button" aria-label="Study results" title="Study results" aria-haspopup="dialog"><i class="icon-info" aria-hidden="true"></i></button>
+      <div>
+        <button class="tool" id="focus" type="button" aria-label="Show labels" title="Show labels" aria-pressed="false"><i class="icon-labels" aria-hidden="true"></i></button>
+        <button class="tool" id="fullscreen" type="button" aria-label="Enter fullscreen" title="Enter fullscreen" aria-pressed="false" hidden><i class="frame-icon" aria-hidden="true"></i></button>
       </div>
-      <div class="plot">
-        <canvas id="ranks" role="img" aria-label="Each strand connects one item's rank without browsing history to its rank with the selected history. First place is at the top at each end. Drag horizontally to unfold the chart."></canvas>
-      </div>
-      <div class="footnotes"><span>Without history</span><button type="button" class="unfold" id="unfold" aria-pressed="false">Unfold chart</button><span>With selected history</span></div>
     </div>
-    <div class="controls">
-      <div class="inputs" id="history" tabindex="-1">
-        <span class="micro" id="history-title">Browsing history</span>
-        <div class="presets" role="group" aria-labelledby="history-title">
-          <button type="button" data-item="none" aria-pressed="false" aria-label="No browsing history"><i class="glyph empty" aria-hidden="true"></i><span>None</span></button>
-          <button type="button" data-item="27" aria-pressed="true" aria-label="Browse item 27"><i class="glyph triangle" aria-hidden="true"></i><span>Item 27</span></button>
-          <button type="button" data-item="2" aria-pressed="false" aria-label="Browse item 02"><i class="glyph square" aria-hidden="true"></i><span>Item 02</span></button>
-          <button type="button" data-item="6" aria-pressed="false" aria-label="Browse item 06"><i class="glyph diamond" aria-hidden="true"></i><span>Item 06</span></button>
-        </div>
+    <div class="comparison" data-enter>
+      <div class="exhibit current" id="popular-frame" role="img" aria-label="Popular recommendation">
+        <div class="object"><i class="object-picture" data-product="23"></i></div>
+        <p class="scene-label" aria-hidden="true">Popular <span id="popular">23</span></p>
       </div>
-      <button type="button" class="view-button" aria-label="Hide labels" aria-pressed="false" id="focus"><i class="frame-icon" aria-hidden="true"></i><span>Hide labels</span></button>
+      <div class="exhibit personal" id="tailored-frame" role="img" aria-label="Personalized recommendation">
+        <div class="object" id="tailored-object"><i class="object-picture" data-product="27"></i></div>
+        <p class="scene-label" aria-hidden="true">Personalized <span id="winner">27</span></p>
+      </div>
     </div>
-    <footer><span>ZOZOTOWN · Men’s storefront · Nov 2019</span><a href="https://research.zozo.com/data.html">ZOZO Research ↗</a></footer>
+    <div class="controls" id="history" tabindex="-1">
+      <div class="presets" role="group" aria-label="Browsing history">
+        <button type="button" data-item="none" aria-pressed="false" aria-label="No browsing history" title="No browsing history"><i class="icon-reset" aria-hidden="true"></i></button>
+        <button type="button" data-item="27" aria-pressed="true" aria-label="Browse item 27" title="Browse the backpack"><i class="object-picture" data-product="27" aria-hidden="true"></i></button>
+        <button type="button" data-item="2" aria-pressed="false" aria-label="Browse item 02" title="Browse the sneaker"><i class="object-picture" data-product="2" aria-hidden="true"></i></button>
+        <button type="button" data-item="6" aria-pressed="false" aria-label="Browse item 06" title="Browse the cap"><i class="object-picture" data-product="6" aria-hidden="true"></i></button>
+      </div>
+    </div>
     <p class="sr" id="live" role="status" aria-live="polite"></p>
     <noscript>Enable JavaScript to change the browsing history. The research results are in the repository README.</noscript>
-  </section>
   </main>
   <dialog id="study" aria-labelledby="study-title">
     <div class="dialog-top"><span class="micro">Study results</span><button type="button" id="close" aria-label="Close study results">×</button></div>
@@ -62,8 +55,16 @@
       <figcaption id="support-caption"></figcaption>
     </figure>
     <table><caption>Estimated clicks per 1,000 displays</caption><thead><tr><th>Rule</th><th>Estimate</th><th>95% interval</th></tr></thead><tbody id="rates"></tbody></table>
-    <p>Each strand is one item. The left edge ranks items with no history. The right edge ranks them after the selected input. The first item is at the top. The curves connect ranks. The shapes identify example items.</p>
-    <p>The inputs use one positive affinity score at a time. Item 02 uses a score of 2. Items 27 and 06 use 1. These examples show how the trained model behaves. The table evaluates it across the full test period.</p>
+    <p>The left item is the fixed popular pick. The right item is the model’s pick for the selected history. The product images illustrate anonymous item IDs. Choose a product in the lower row to see how its history changes the model’s choice.</p>
+    <details id="rankings">
+      <summary>Inspect all 34 ranks</summary>
+      <div class="plot">
+        <canvas id="ranks" role="img" aria-label="Each strand connects an item’s rank without browsing history to its rank with the selected history. First place is at the top."></canvas>
+      </div>
+      <button type="button" class="unfold" id="unfold" aria-pressed="false">Unfold chart</button>
+      <p>The left edge ranks items without history. The right edge ranks them with the selected input. Item 02 uses an affinity score of 2. Items 27 and 06 use 1.</p>
+    </details>
+    <p class="micro">ZOZOTOWN · Men’s storefront · Nov 2019</p>
     <div class="sources"><a id="trial-link" href="gate.html">Plan a recommendation trial ↗</a><a id="evidence-link" href="evidence.html">Explore all estimates ↗</a><a href="https://arxiv.org/abs/2008.07146">Original paper ↗</a><a href="https://creativecommons.org/licenses/by/4.0/">Data license ↗</a></div>
   </dialog>
 </body>
